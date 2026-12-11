@@ -8,7 +8,7 @@ CAPTION = """Not sure where you are going? Follow the light you can see. Small p
 
 I did not need the whole map. I needed the next bright spot.
 
-We animate for brands too: mr@pixevon.com
+We animate for brands too: mr@reclaivo.com
 
 #motivation #hope #progress #personalgrowth #dailymotivation"""
 def frame(t):

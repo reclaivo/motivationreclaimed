@@ -10,7 +10,7 @@ The working playbook the automation follows is `repo/CLAUDE.md`; it implements e
 
 ### The channel
 - Faceless motivation channel "Motivation Reclaimed". Instagram @motivationreclaimed, TikTok @motivationreclaimed,
-  YouTube @motivation_reclaimed. Business email mr@pixevon.com (the owner also sells custom animations via Pixevon).
+  YouTube @motivation_reclaimed. Business email mr@reclaivo.com (the owner also sells custom animations via Pixevon).
 - Fully automated: the owner monitors the accounts and does **not** want to approve each video.
 - Keep usage/credits low, but quality first: **no bugged video is ever posted.**
 - Check things yourself before reporting — don't ask the owner to check what you can verify.
@@ -59,7 +59,7 @@ The working playbook the automation follows is `repo/CLAUDE.md`; it implements e
 ### Captions
 - Varied and human; first line = title with a keyword; no hype words (grindset, alpha, king, sigma, rise and grind…);
   never a templated "(keyword)" tacked on in brackets; 3–5 rotating hashtags; 0–2 emojis.
-- About 1 in 5 captions end with a subtle service line (e.g. "Animation by Pixevon — mr@pixevon.com"). Never an advert.
+- About 1 in 5 captions end with a subtle service line (e.g. "Animation by Pixevon — mr@reclaivo.com"). Never an advert.
 
 ### Posting & schedule (owner, 9 Dec)
 - Posting moves to **Buffer** (no Zapier, no Publer). **Two posts every day** (12:00 and 21:00 UK), all three platforms.

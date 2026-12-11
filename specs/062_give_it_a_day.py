@@ -8,7 +8,7 @@ CAPTION = """Nothing is happening yet. Give it a day.
 
 Growth you cannot see is still growth. Water it, wait, and let the next morning do its part.
 
-We animate for brands too: mr@pixevon.com
+We animate for brands too: mr@reclaivo.com
 
 #motivation #patience #consistency #growthmindset #hope"""
 def frame(t):

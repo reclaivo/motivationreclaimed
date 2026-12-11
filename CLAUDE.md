@@ -1,7 +1,7 @@
 # Motivation Reclaimed — content engine & posting playbook
 
 Faceless motivation channel. Instagram / TikTok / YouTube Shorts, all posted through Buffer via Claude's Buffer connector.
-Business email: mr@pixevon.com. Handles: @motivationreclaimed (IG, TikTok), @motivation_reclaimed (YouTube).
+Business email: mr@reclaivo.com. Handles: @motivationreclaimed (IG, TikTok), @motivation_reclaimed (YouTube).
 
 ## THE ONLY STYLE: SKETCH + THE BEAR CUB (owner, 23–24 Nov 2026 — "only make videos like this")
 Every video, from now on, is made in the SKETCH style with `make_sketch.py` + `engine_sketch/`. The old styles
@@ -82,7 +82,7 @@ There is NO fixed template. Every caption must read differently from the last ~1
 
 ## Posting (Buffer — via Claude's official Buffer connector; no Zapier, no Publer)
 Buffer channels (the free plan allows exactly these 3): Instagram @motivationreclaimed, TikTok @motivationreclaimed,
-YouTube @motivation_reclaimed. Business email: mr@pixevon.com.
+YouTube @motivation_reclaimed. Business email: mr@reclaivo.com.
 1. `git add` the spec + video, commit, `git -c push.negotiate=true push`. The GitHub repo MUST be public. Video URL
    (jsDelivr CDN; PIN THE COMMIT with `git rev-parse HEAD`, because `@main` is cached for hours and can serve an old file):
    `https://cdn.jsdelivr.net/gh/reclaivo/motivationreclaimed@<commit-sha>/videos/<file>.mp4`
@@ -128,7 +128,7 @@ Still make, render, QA, commit and push the videos; log each `NNN | slug | FORMA
 The catch-up task posts them later (past slots move to the next free slots). Don't retry in a loop.
 
 ## Animation service mention (owner rule — the owner sells custom animations)
-- About **1 in 5** captions end with one low-key line before the hashtags, varied, e.g. "Animation by Pixevon — mr@pixevon.com" / "We animate for brands too: mr@pixevon.com". Subtle, never an advert, never two in a row; log `SERVICE` in the posted.md concept line. (Nothing extra on screen.)
+- About **1 in 5** captions end with one low-key line before the hashtags, varied, e.g. "Animation by Pixevon — mr@reclaivo.com" / "We animate for brands too: mr@reclaivo.com". Subtle, never an advert, never two in a row; log `SERVICE` in the posted.md concept line. (Nothing extra on screen.)
 
 ## Monthly analytics check (1st of each month, separate scheduled task)
 Use the Buffer connector's analytics/insights tools for last month (if it has none, write that in insights.md and stop):

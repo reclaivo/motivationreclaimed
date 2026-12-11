@@ -103,10 +103,21 @@ YouTube @motivation_reclaimed. Business email: mr@pixevon.com.
   now up to and including **the next run day's 21:00 slot**, in order, never past 10 queued per channel:
   Thursday run → up to Monday 21:00 (usually 8 videos: Fri–Mon). Monday run → up to Thursday 21:00 (usually 6: Tue–Thu).
 - Read posted.md for the last scheduled slot; never leave a gap, never double a slot.
-- **Handover:** the old account (Publer) already scheduled everything listed in posted.md up to line 059 — its last post
-  is **Wed 17 Dec 2026 21:00 UK**; 15, 16 and 17 Dec 21:00 are taken. A slot that already appears in posted.md is TAKEN:
-  never schedule into it. Fill every other empty 12:00/21:00 slot (e.g. the 12:00 slots of 15–17 Dec if still in the
-  future), so from now on there are two posts every day.
+- Publer is gone (owner deleted its queue on 11 Dec 2026): every slot is ours. A slot already in posted.md is taken.
+
+## NEVER-EMPTY SAFETY NET (owner, 11 Dec 2026: "make sure queue never runs out, have backups, in case the weekly limit is hit")
+Layers, cheapest first. The goal: at least 2 days of posts are always queued in Buffer.
+1. Main run Mon/Thu 09:47 (full creative run). 2. Catch-up Mon/Thu 14:47 and 19:47 (full run if the queue is short).
+3. Queue guard Tue/Fri 10:17 (cheap check; does nothing if 4+ days are queued).
+4. **RECYCLE MODE (no creative work, almost no usage):** whenever a run is short on usage, or finds the queue short and
+   cannot do a full run, do NOT write new stories. Instead pick the oldest-used specs in `specs/031`-`059` (order by the
+   posting date in posted.md, never one used in the last 30 days), render each with `python3 make_sketch.py specs/NNN_slug.py`
+   (about 15 s, no preview sheet), run `tools/qa.py` automatically (pass/fail only), give it a NEW short caption (rewrite
+   the first line and body, keep the rules), and schedule it as a normal post. Log it as `NNN | slug | RECYCLE | ...`.
+   Recycled videos are fine on the channels: same message, new caption, never the same caption twice.
+5. If even that fails (connector down, repo down): log PENDING lines and stop; the next catch-up run continues.
+Always keep the newest batch's spare ideas in ideas.md so a run never has to invent from nothing.
+Buffer free limit is 10 scheduled posts per channel (about 5 days), so never rely on a long queue: rely on the layers above.
 
 ## Catch-up task (5 h after each main run: main run Mon & Thu 09:47 UK; catch-up Mon & Thu 14:47 and 19:47 UK)
 If posted.md has NO post scheduled more than 24 hours from now, the main run failed → do the full main run now.

@@ -2,8 +2,11 @@
 Each = one warm true message + a tiny wolf story (setback/doubt → small turn → hope). Hook card / final card in caps.
 
 - STILL HERE — end of a long dark path, he sits, then notices he made it to sunrise. "HARD WEEK?" → "YOU MADE IT."
-- ASK AGAIN TOMORROW — a sprout hasn't moved; moon, sun, he waters it, a leaf opens. "NOTHING YET?" → "GIVE IT A DAY."
-- TIDY ONE CORNER — scattered blocks everywhere; he stacks just three, sits pleased. "SO MUCH MESS?" → "JUST ONE CORNER."
-- SAY WELL DONE — he finishes small stairs with nobody there, gives himself a star. "NO APPLAUSE?" → "BE PROUD ANYWAY."
-- BE PATIENT WITH ME — he waits at a sprouting seed under rain, rain stops. "STILL WAITING?" → "IT'S COMING."
-- YOU ARE ENOUGH — he stands on tiptoe to reach a sign, then realises the sign is at his height. "TOO SMALL?" → "JUST RIGHT."
+
+- WRONG TURN IS OKAY — he takes a path that ends at a wall, shrugs, turns back and finds a gate. "LOST?" -> "TURN AND TRY."
+- CARRY LESS — he lugs a stack of blocks up stairs, sets half down, climbs easily. "TOO HEAVY?" -> "PUT SOME DOWN."
+- SMALL LIGHT — dark scene, he lights one tiny candle-star, the dark gets friendlier. "TOO DARK?" -> "ONE SMALL LIGHT."
+- SLOW GROWTH — he watches a plant for a day count, then sits beside it as it blooms. "DAY 30" -> "STILL GROWING."
+- ASK FOR HELP — he cannot lift a block, a second small figure helps, together it moves. "TOO MUCH?" -> "ASK FOR HELP."
+- FRESH START — he wipes a drawn wall clean with his paw, draws a door. "STUCK?" -> "DRAW A NEW DOOR."
+- ENOUGH FOR TODAY — he sets the last block down and looks at the moon. "DONE YET?" -> "ENOUGH FOR TODAY."

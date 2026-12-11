@@ -67,3 +67,15 @@ NOTE 7 Dec: 053-056 uploaded one per upload_media call (jsDelivr pinned e7d92e3)
 058 | put_it_down | SKETCH · ROPE & BLOCK | 2026-12-16T21:00:00Z | PUT IT DOWN — drags a heavy block on a rope, lets go, walks on lighter
 059 | good_enough | SKETCH · EASEL CIRCLE | 2026-12-17T21:00:00Z | GOOD ENOUGH — redraws a wobbly circle, steps back, it's fine, star  SERVICE
 NOTE 10 Dec: 057-059 (jsDelivr pinned ff9b167). A 3-URL batched upload_media returned only ONE media id, so each file was re-uploaded one per call (ids 6b1a7d28.., 6b1a7d31.., 6b1a7d3a..); the first batched id 6b1a7d17.. is unused. All three scheduled to all three accounts, no failures; no auto-comment. Variety check: new messages (be gentle / put it down / good enough), props droopy flower+sun / rope+block / easel, hooks FEELING SMALL? / CARRYING IT? / NOT PERFECT?, none repeated. Skipped idea STILL HERE (too close to 054 sunrise). QA: passed (checked 38 frames each).
+
+NOTE 11 Dec 2026: handover to Buffer (account mr@reclaivo.com, connector BufferMR). Publer queue deleted by owner. First batch 060-069 covers Sat 12 Dec 12:00 to Wed 16 Dec 21:00 UK (GMT = UTC). Uploaded one video per upload_asset call.
+060 | tidy_one_corner | SKETCH · PUSH BLOCKS · TIDY ONE CORNER | 2026-12-12T12:00:00Z | pushes two blocks to the wall
+061 | say_well_done | SKETCH · STAIRS · SAY WELL DONE | 2026-12-12T21:00:00Z | climbs, nobody claps, stars for himself
+062 | give_it_a_day | SKETCH · SPROUT · GIVE IT A DAY | 2026-12-13T12:00:00Z | night, morning, a new leaf  SERVICE
+063 | look_up | SKETCH · SKY · LOOK UP | 2026-12-13T21:00:00Z | head down, stars appear
+064 | not_enough | SKETCH · SIGNS · NOT ENOUGH? | 2026-12-14T12:00:00Z | sign too high, one at his height behind him
+065 | build_a_bridge | SKETCH · BRIDGE · ONE PLANK AT A TIME | 2026-12-14T21:00:00Z | planks appear under his feet
+066 | rain_helps_things_grow | SKETCH · RAIN & TREE · RAIN HELPS THINGS GROW | 2026-12-15T12:00:00Z | 
+067 | shake_it_off | SKETCH · CLOUD · SHAKE IT OFF | 2026-12-15T21:00:00Z | cloud over his head drifts away
+068 | follow_the_light | SKETCH · SUN · FOLLOW THE LIGHT | 2026-12-16T12:00:00Z | sign with ?, distant sun, walks toward it  SERVICE
+069 | own_best_friend | SKETCH · MIRROR · BE YOUR OWN BEST FRIEND | 2026-12-16T21:00:00Z | 

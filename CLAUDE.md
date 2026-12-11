@@ -1,0 +1,133 @@
+# Motivation Reclaimed — content engine & posting playbook
+
+Faceless motivation channel. Instagram / TikTok / YouTube Shorts, all posted through Buffer via Claude's Buffer connector.
+Business email: mr@pixevon.com. Handles: @motivationreclaimed (IG, TikTok), @motivation_reclaimed (YouTube).
+
+## THE ONLY STYLE: SKETCH + THE BEAR CUB (owner, 23–24 Nov 2026 — "only make videos like this")
+Every video, from now on, is made in the SKETCH style with `make_sketch.py` + `engine_sketch/`. The old styles
+(TOON3D, GOLD3D, STICK2D, make.py, make3d.py) are RETIRED — never use them again. Approved examples: `specs/031`–`040`.
+- **Look (copy exactly):** pure black background. Everything is drawn in scratchy, hand-drawn white lines (several jittered
+  passes per line, 10 fps "line boil" — built into `Sk`). Bodies are filled solid black with a white sketched outline.
+  A hand-drawn ground line. NO scenery, NO gradients, NO colour, NO glow — minimal like the owner's reference video.
+- **The character = THE BEAR CUB** (owner, 24 Nov 2026 — replaced the wolf, whose face "looked like the devil"; never
+  draw the wolf again). Black bear cub, round ears, round head, big friendly white eyes, white muzzle with a small
+  black nose and a small mouth, simple long body. Soft and kind — no spikes, no sharp angles, no angry brows.
+  Drawn only via `bear_front(...)` (close-ups and medium shots, expressions `"sad" "tired" "neutral" "hopeful" "happy"`,
+  `look=(x,y)` eye direction, `blink`) and `bear_side(...)` (rigged side view: `walk(phase,amp)`, `run(phase)`, `STAND`,
+  `KNEEL`, `FLOOR_SIT`, `ARMS_UP`, blend with `mix(a,b,k)`, `facing=-1` to turn round, lift him with a smaller `gy` to
+  jump). (`wolf_front`/`wolf_side` in older specs are aliases that now draw the bear.) Never invent another hero.
+  Other figures are optional and rare (simple sketched outlines). If a story needs a pose that doesn't exist, change the story.
+- **Filmmaking (like the reference):** hard CUTS between WIDE (tiny bear on a long line), MEDIUM (bear ~520 px tall) and
+  CLOSE-UP (`bear_front(S, W/2, 2500, 1900, expr, look)` — face fills the frame, text above his ears). Something
+  happens every 1–2 s. Use small sketched props from `engine_sketch.sketch`: `cloud` (rain), `sun`, `moon`, `star`,
+  `plant` (sprout → tree with flowers), `flower`, `stairs`, `block`, `wall`, `sign` (signpost with a word), `counter`.
+- **Text:** ONLY Amatic SC Bold (`assets/fonts/`, OFL) via `S.text(y, [lines], size)`, ALL CAPS, white, big
+  (120–190 px), placed in the top band (y ≈ 220–520). One to four short words per card ("A BAD DAY", "NOT YET?",
+  "TRY 2", "DAY 17"). Final card = the message, 2 short lines max ("BUILD IT" / "AGAIN."). Never put text over his face.
+  Avoid characters the font lacks (no arrows/emoji).
+- **Watermark:** "MOTIVATION RECLAIMED" is added automatically by `S.out()` (y≈1415, black edge) — never remove it.
+  No on-screen CTA band in this style (the CTA goes in the caption).
+- **Music (owner, 22–23 Nov): MUSIC ON.** Every short uses the owner's track `assets/music/owner/main_track.mp3`
+  FROM 0:00 (never a random slice), mixed by `make_sketch.py` (volume 0.55, 0.5 s fade-out). No other music, never
+  vidIQ or any generator. Don't promote music on screen (content rule below).
+- **Length:** DUR 9.6 s (8–10 s allowed). Frame 0 must already show something + a text card (it's the thumbnail; no fade-in).
+
+## CONTENT DIRECTION — UPLIFTING, NOT COMPARISON (owner, 22 Nov 2026)
+The channel now makes people feel better. Each video = one warm, true message for someone having a hard time, told as
+a tiny story of the bear: a setback / doubt → a small turn → hope. Examples already made: a bad day is not a bad life;
+everything happens at the right time; small steps still count; rest is not quitting; build it again; you're not behind;
+find one good thing; keep going even when nobody sees it; fall, get up, try again; look how far you've come.
+More ideas live in `ideas.md` (use top first, remove once used, add new ones in the same spirit).
+- NO "X vs Y" comparisons, lanes, races against others, "which one are you". NO money videos for now.
+- Calm, kind, hopeful. Every story ends on the bear feeling better (smile, arms up, walking on).
+- Never repeat a message, hook card or final line already in specs/ (check the last ~20).
+- **NEVER promote or favour gambling, drinking or music (owner — absolute rule).** No betting, alcohol, pubs, music apps,
+  headphones, instruments, playlists — in any frame, caption or hashtag.
+- **Off-limits:** "alpha/sigma", manosphere, dating advice, anything that puts down any group. UK + US English.
+
+## Making a video
+1. Read `posted.md` and the last ~10 specs; pick the next idea from `ideas.md`.
+2. Copy the closest spec from `specs/031`–`040` to `specs/NNN_slug.py`; write a NEW little story (3–5 shots, cuts
+   wide/medium/close). A spec defines `DUR`, `CAPTION`, `frame(t)` → `S.out()`.
+3. Preview once: `python3 make_sketch.py specs/NNN_slug.py --stills 1 3 5 6.8 8.8` → LOOK at
+   `previews/NNN_slug_stills.png`: text readable and not over his face/ears, bear fully in frame, feet on the ground
+   line / steps, nothing floating or passing through props, story readable without sound. Fix once if needed.
+4. Render: `python3 make_sketch.py specs/NNN_slug.py` → `videos/NNN_slug.mp4` (~20 s). Then the QUALITY GATE.
+5. Variety self-check every run: different message, props, shot order, hook card and ending from the last ~10.
+   Put one line "Variety check: …" in the run report.
+
+## QUALITY GATE — no bugged video is ever posted (owner requirement)
+After rendering, run `python3 tools/qa.py videos/NNN_slug.mp4` and LOOK at every frame of `previews/NNN_slug_qa.png`.
+(In this style blackdetect warnings on WIDE shots are expected — the frame is mostly black with thin lines; only fail
+if a frame is truly empty.) Post only if: 1080×1920, 8–10 s; bear visible and readable in every shot; no text over
+his face; all text fully on screen and readable; no limb through props/walls, feet on the ground; poses change smoothly
+(no sudden wrong pose); props behave logically; content rule respected. Max 2 fix rounds; otherwise drop the concept and
+make a simpler one by copying a proven spec (031–040). One line per video in the report: "QA: passed (checked N frames)".
+
+## Captions (SEO, VARIED, human — avoids "inauthentic/repetitive content" flags)
+There is NO fixed template. Every caption must read differently from the last ~10 in posted.md captions (see specs/).
+- **First line = the title.** Unique, under 90 characters, contains a keyword (motivation, discipline, mindset, habits, self improvement, consistency…). YouTube uses it as the Short's title. Never reuse a title pattern twice in a row (e.g. not "Same X. Three people." again). Work the keyword into the sentence naturally — never tack it on in brackets like "... (discipline)" (21 Nov run did this on all 7; looks templated).
+- **Body:** 1–3 short lines. Vary the structure: sometimes a reflection, sometimes one blunt sentence, sometimes a question, sometimes a tiny story. Sometimes no body at all.
+- **Voice:** roughly half the captions in a quiet first-person voice — a man rebuilding himself, speaking plainly, like a note to himself. Examples of the RIGHT tone:
+  - "Didn't feel like it today. Did it anyway. That's the whole secret."
+  - "I used to wait for motivation. Now I just start and let it catch up."
+  - "Nobody claps for the boring days. They're the ones that count."
+  The rest: direct second person ("You don't need a new year. You need a Tuesday.").
+  BANNED (cringe/hype): "grindset", "alpha", "king", "sigma", "hustle harder", "no days off", "rise and grind", ALL-CAPS shouting, emoji spam, "Day X of my journey" on every post, fake life details (jobs, family, money, illnesses), invented quotes from real people.
+- **Sign-off:** optional and rotating — "Follow for more.", "Save this for tomorrow.", "Send this to someone who needs it.", or none. Never the same sign-off twice in a row.
+- **Emojis:** 0–2, varied. 🏺 occasionally, not every time.
+- **Hashtags:** 3–5, rotated. Always 1–2 core (#motivation #discipline #mindset) + 2–3 from the pool, matched to the concept:
+  #selfimprovement #motivationalvideo #consistency #habits #selfdiscipline #growthmindset #nevergiveup #mentalstrength #personalgrowth #dailymotivation #success #comeback #healing #patience #progress #animation #mentalhealth #positivity #hope #youvegotthis
+- Save the caption as `CAPTION` in the spec (so future runs can check for repetition).
+
+## Posting (Buffer — via Claude's official Buffer connector; no Zapier, no Publer)
+Buffer channels (the free plan allows exactly these 3): Instagram @motivationreclaimed, TikTok @motivationreclaimed,
+YouTube @motivation_reclaimed. Business email: mr@pixevon.com.
+1. `git add` the spec + video, commit, `git -c push.negotiate=true push`. The GitHub repo MUST be public. Video URL
+   (jsDelivr CDN; PIN THE COMMIT with `git rev-parse HEAD`, because `@main` is cached for hours and can serve an old file):
+   `https://cdn.jsdelivr.net/gh/reclaivo/motivationreclaimed@<commit-sha>/videos/<file>.mp4`
+   Fallback if Buffer can't fetch it: `https://raw.githubusercontent.com/reclaivo/motivationreclaimed/<commit-sha>/videos/<file>.mp4`
+2. Buffer connector: schedule ONE post per video to ALL THREE channels (one multi-channel post, or one post per channel —
+   whatever the connector's scheduling tool supports): media = the video URL, text = CAPTION, time = the slot (UK time,
+   converted to UTC correctly for GMT/BST), and for YouTube a title = the caption's first line (max 100 characters).
+   On the very first run only: list the Buffer channels once, write their IDs on the "Buffer IDs" line below, commit.
+   **Buffer IDs:** Instagram `6b1c683f5ead0a865d9d057f` · TikTok `6b1c68875ead0a865d9d0938` · YouTube `6b1c6aa85ead0a865d9d21ba` (Buffer connector BufferMR, org 6b1c67c238776703a7611413, account mr@reclaivo.com)
+3. If a call times out, do NOT retry blindly — check the Buffer queue for that post first; retry only if it is missing.
+   Never create duplicates.
+4. Append a line to `posted.md`: `NNN | slug | FORMAT | scheduled_at (UTC) | concept one-liner`. Commit + push.
+
+## Schedule — TWO posts EVERY day, never skip a day (owner, 9 Dec 2026)
+- Times: **12:00 and 21:00 UK** (Europe/London) every day, all three channels.
+- Buffer FREE allows max **10 scheduled posts per channel at a time** — never queue more than 10 per channel.
+- Main runs: **Monday and Thursday**. Each run fills every empty 12:00/21:00 slot from the first slot at least 1 hour from
+  now up to and including **the next run day's 21:00 slot**, in order, never past 10 queued per channel:
+  Thursday run → up to Monday 21:00 (usually 8 videos: Fri–Mon). Monday run → up to Thursday 21:00 (usually 6: Tue–Thu).
+- Read posted.md for the last scheduled slot; never leave a gap, never double a slot.
+- **Handover:** the old account (Publer) already scheduled everything listed in posted.md up to line 059 — its last post
+  is **Wed 17 Dec 2026 21:00 UK**; 15, 16 and 17 Dec 21:00 are taken. A slot that already appears in posted.md is TAKEN:
+  never schedule into it. Fill every other empty 12:00/21:00 slot (e.g. the 12:00 slots of 15–17 Dec if still in the
+  future), so from now on there are two posts every day.
+
+## Catch-up task (5 h after each main run: main run Mon & Thu 09:47 UK; catch-up Mon & Thu 14:47 and 19:47 UK)
+If posted.md has NO post scheduled more than 24 hours from now, the main run failed → do the full main run now.
+Else, if posted.md has lines marked PENDING, schedule those (next free slots, never in the past). Else stop at once.
+
+## If Buffer is unavailable (connector down / errors)
+Still make, render, QA, commit and push the videos; log each `NNN | slug | FORMAT | PENDING (buffer unavailable) | planned_slot | concept`.
+The catch-up task posts them later (past slots move to the next free slots). Don't retry in a loop.
+
+## Animation service mention (owner rule — the owner sells custom animations)
+- About **1 in 5** captions end with one low-key line before the hashtags, varied, e.g. "Animation by Pixevon — mr@pixevon.com" / "We animate for brands too: mr@pixevon.com". Subtle, never an advert, never two in a row; log `SERVICE` in the posted.md concept line. (Nothing extra on screen.)
+
+## Monthly analytics check (1st of each month, separate scheduled task)
+Use the Buffer connector's analytics/insights tools for last month (if it has none, write that in insights.md and stop):
+followers and views per channel, best and worst posts matched to posted.md (format/topic). Overwrite `insights.md` with
+3–5 plain rules for next month. Video runs read `insights.md` first and lean towards what works, within the variety rules.
+
+## Housekeeping (keeps the free GitHub repo small)
+- Buffer fetches each video when the post is created, so old video files are no longer needed.
+- At the start of every run, `git rm` any `videos/*.mp4` whose post went out more than 7 days ago (per posted.md). Keep specs and logs.
+
+## Keeping credits low
+- One preview sheet per video (plus at most one re-check after a fix), one render. No extra re-renders unless something is visibly broken.
+- Reuse/extend engine helpers instead of writing new drawing code per video.

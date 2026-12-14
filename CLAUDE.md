@@ -115,7 +115,13 @@ Layers, cheapest first. The goal: at least 2 days of posts are always queued in 
    (about 15 s, no preview sheet), run `tools/qa.py` automatically (pass/fail only), give it a NEW short caption (rewrite
    the first line and body, keep the rules), and schedule it as a normal post. Log it as `NNN | slug | RECYCLE | ...`.
    Recycled videos are fine on the channels: same message, new caption, never the same caption twice.
-5. If even that fails (connector down, repo down): log PENDING lines and stop; the next catch-up run continues.
+5. **GITHUB ACTION (no Claude usage at all):** `.github/workflows/queue-topup.yml` runs `tools/autofill.py` every day at 12:30 UTC.
+   It uses the Buffer API key stored as the repo secret `BUFFER_API_KEY` (never in chat, never in files). It only acts if some channel has
+   less than 24 h queued; then it renders the oldest-used specs (31+, unused for 14+ days), QA-checks them, commits them and schedules them
+   on all 3 channels at the 12:00/21:00 UK slots (max 10 per channel) with a fresh caption from `captions_bank.json` (each used once).
+   It logs `NNN | slug | RECYCLE | ... (GitHub Action)` in posted.md and keeps `autofill_state.json`. Claude runs: `git pull` FIRST (the Action
+   pushes commits), treat its slots as taken, and add new captions to `captions_bank.json` when it runs low (40 written; it reuses after all are used).
+6. If even that fails (connector down, repo down): log PENDING lines and stop; the next catch-up run continues.
 Always keep the newest batch's spare ideas in ideas.md so a run never has to invent from nothing.
 Buffer free limit is 10 scheduled posts per channel (about 5 days), so never rely on a long queue: rely on the layers above.
 
@@ -137,6 +143,7 @@ followers and views per channel, best and worst posts matched to posted.md (form
 
 ## Housekeeping (keeps the free GitHub repo small)
 - Buffer fetches each video when the post is created, so old video files are no longer needed.
+- Videos posted through the Buffer API (GitHub Action) must stay in the repo until the post time passes (Buffer fetches the URL later); the Action removes them 3 days after.
 - At the start of every run, `git rm` any `videos/*.mp4` whose post went out more than 7 days ago (per posted.md). Keep specs and logs.
 
 ## Keeping credits low

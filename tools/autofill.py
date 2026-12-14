@@ -1,0 +1,365 @@
+#!/usr/bin/env python3
+"""Queue top-up for Motivation Reclaimed through the Buffer GraphQL API.
+
+Runs in GitHub Actions (.github/workflows/queue-topup.yml). It costs NO Claude usage.
+It is the safety net under Claude's Monday/Thursday runs: if Buffer has less than 24 hours of
+posts queued, it re-renders the oldest-used specs and schedules them at the 12:00 / 21:00 UK slots
+on Instagram, TikTok and YouTube, with a fresh caption from captions_bank.json.
+
+Env: BUFFER_API_KEY (repo secret), DRY_RUN=1 (only read Buffer and print the plan), FORCE=1 (skip the healthy check),
+     MOCK_POSTS=1 (offline test, pretends the queue is empty, never touches the network).
+"""
+import os, sys, re, json, glob, time, subprocess, datetime as dt, urllib.request, urllib.error
+from zoneinfo import ZoneInfo
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+os.chdir(ROOT)
+API = "https://api.buffer.com"
+ORG = "6b1c67c238776703a7611413"
+CHANNELS = {"instagram": "6b1c683f5ead0a865d9d057f", "tiktok": "6b1c68875ead0a865d9d0938", "youtube": "6b1c6aa85ead0a865d9d21ba"}
+REPO = "reclaivo/motivationreclaimed"
+LONDON = ZoneInfo("Europe/London")
+UTC = dt.timezone.utc
+SLOT_HOURS = (12, 21)
+MAX_PER_CHANNEL = 10      # Buffer free plan
+HEALTHY_HOURS = 24        # act only if some channel has less than this queued
+FILL_DAYS_AHEAD = 3       # fill up to the 21:00 slot of today + 3 days (leaves room for Claude's next run)
+MIN_REUSE_DAYS = 14       # never reuse a spec used within this many days (oldest-used first anyway)
+STATE_FILE = "autofill_state.json"
+DRY = os.environ.get("DRY_RUN") == "1"
+FORCE = os.environ.get("FORCE") == "1"
+MOCK = os.environ.get("MOCK_POSTS") == "1"
+
+
+def log(*a):
+    print(*a, flush=True)
+
+
+# ---------------------------------------------------------------- Buffer API
+def gql(query, variables=None):
+    key = os.environ.get("BUFFER_API_KEY", "").strip()
+    if not key:
+        sys.exit("BUFFER_API_KEY is not set. Add it as a repository secret (Settings > Secrets and variables > Actions).")
+    body = json.dumps({"query": query, "variables": variables or {}}).encode()
+    req = urllib.request.Request(API, data=body, method="POST", headers={
+        "Content-Type": "application/json", "Authorization": "Bearer " + key, "User-Agent": "motivationreclaimed-autofill/1.0"})
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                out = json.loads(r.read().decode())
+            break
+        except urllib.error.HTTPError as e:
+            txt = e.read().decode(errors="replace")[:400]
+            if e.code in (429, 500, 502, 503) and attempt < 2:
+                time.sleep(20 * (attempt + 1)); continue
+            sys.exit(f"Buffer API HTTP {e.code}: {txt}")
+        except urllib.error.URLError as e:
+            if attempt < 2:
+                time.sleep(10); continue
+            sys.exit(f"Buffer API unreachable: {e}")
+    if out.get("errors"):
+        sys.exit("Buffer API error: " + json.dumps(out["errors"])[:600])
+    return out["data"]
+
+
+def fetch_scheduled():
+    """-> {channel_name: [aware datetimes]} of posts currently scheduled."""
+    res = {c: [] for c in CHANNELS}
+    if MOCK:
+        return res
+    by_id = {v: k for k, v in CHANNELS.items()}
+    after = None
+    for _ in range(10):
+        arg = f'after: "{after}", ' if after else ""
+        q = ('query { posts(%sfirst: 100, input: {organizationId: "%s", filter: {status: [scheduled]}}) '
+             '{ pageInfo { hasNextPage endCursor } edges { node { id channelId dueAt } } } }') % (arg, ORG)
+        p = gql(q)["posts"]
+        for e in p["edges"]:
+            n = e["node"]
+            if n.get("channelId") in by_id and n.get("dueAt"):
+                res[by_id[n["channelId"]]].append(parse_iso(n["dueAt"]))
+        if not p["pageInfo"]["hasNextPage"]:
+            break
+        after = p["pageInfo"]["endCursor"]
+    return res
+
+
+def parse_iso(s):
+    s = s.replace("Z", "+00:00")
+    d = dt.datetime.fromisoformat(s)
+    return d if d.tzinfo else d.replace(tzinfo=UTC)
+
+
+def create_post(channel, due, text, video_url, title):
+    meta = {}
+    if channel == "instagram":
+        meta = {"instagram": {"type": "reel", "shouldShareToFeed": True}}
+    elif channel == "youtube":
+        meta = {"youtube": {"type": "short", "title": title[:100], "categoryId": "22"}}
+    inp = {"channelId": CHANNELS[channel], "schedulingType": "automatic", "mode": "customScheduled",
+           "dueAt": due.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%S.000Z"), "text": text,
+           "assets": [{"video": {"url": video_url}}]}
+    if meta:
+        inp["metadata"] = meta
+    q = ("mutation CreatePost($input: CreatePostInput!) { createPost(input: $input) { "
+         "... on PostActionSuccess { post { id dueAt } } ... on MutationError { message } } }")
+    r = gql(q, {"input": inp})["createPost"]
+    if "post" in r and r["post"]:
+        return r["post"]["id"]
+    raise RuntimeError(r.get("message", str(r)))
+
+
+# ---------------------------------------------------------------- planning
+def slots_between(now, last_day_offset):
+    """UK 12:00 / 21:00 slots as UTC datetimes, from now+90min to the 21:00 slot of today+offset."""
+    today = now.astimezone(LONDON).date()
+    end = dt.datetime.combine(today + dt.timedelta(days=last_day_offset), dt.time(21, 0), tzinfo=LONDON).astimezone(UTC)
+    out = []
+    for i in range(0, last_day_offset + 2):
+        day = today + dt.timedelta(days=i)
+        for h in SLOT_HOURS:
+            t = dt.datetime.combine(day, dt.time(h, 0), tzinfo=LONDON).astimezone(UTC)
+            if now + dt.timedelta(minutes=90) <= t <= end:
+                out.append(t)
+    return out
+
+
+def has_slot(times, slot):
+    return any(abs((t - slot).total_seconds()) < 600 for t in times)
+
+
+def plan(now, existing):
+    """Returns [(slot, [channels missing it])] respecting the 10-per-channel cap."""
+    count = {c: len(v) for c, v in existing.items()}
+    out = []
+    for s in slots_between(now, FILL_DAYS_AHEAD):
+        miss = [c for c in CHANNELS if not has_slot(existing[c], s) and count[c] < MAX_PER_CHANNEL]
+        if miss:
+            for c in miss:
+                count[c] += 1
+            out.append((s, miss))
+    return out
+
+
+def is_healthy(now, existing):
+    for c in CHANNELS:
+        last = max(existing[c]) if existing[c] else None
+        if last is None or last < now + dt.timedelta(hours=HEALTHY_HOURS):
+            return False
+    return True
+
+
+# ---------------------------------------------------------------- posted.md, state, specs
+LINE = re.compile(r"^(\d{3}) \| ([a-z0-9_]+) \|.*?(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})")
+
+
+def last_used():
+    """spec number -> latest datetime it was posted or scheduled (from posted.md)."""
+    res = {}
+    for line in open("posted.md", encoding="utf-8"):
+        m = LINE.match(line)
+        if m:
+            d = dt.datetime.fromisoformat(f"{m.group(3)}T{m.group(4)}:00").replace(tzinfo=UTC)
+            n = int(m.group(1))
+            res[n] = max(res.get(n, d), d)
+    return res
+
+
+def load_state():
+    if os.path.exists(STATE_FILE):
+        return json.load(open(STATE_FILE))
+    return {"slots": {}, "used_captions": [], "last_signoff": None, "last_service": False, "service_i": 0}
+
+
+def save_state(st):
+    json.dump(st, open(STATE_FILE, "w"), indent=1)
+
+
+def spec_files():
+    out = {}
+    for f in sorted(glob.glob("specs/[0-9][0-9][0-9]_*.py")):
+        n = int(os.path.basename(f)[:3])
+        if n >= 31:
+            out[n] = f
+    return out
+
+
+def pick_specs(count, now, st):
+    used = last_used()
+    reserved = {int(v["spec"][:3]) for v in st["slots"].values()}
+    cands = []
+    for n, f in spec_files().items():
+        if n in reserved:
+            continue
+        lu = used.get(n, dt.datetime(2000, 1, 1, tzinfo=UTC))
+        if lu <= now - dt.timedelta(days=MIN_REUSE_DAYS):
+            cands.append((lu, n, f))
+    cands.sort()
+    return [(n, f) for _, n, f in cands[:count]]
+
+
+def pick_caption(st, bank):
+    """Next unused caption; never the same sign-off twice in a row, never two service lines in a row."""
+    used = set(st["used_captions"])
+    pool = [c for c in bank["captions"] if c["id"] not in used]
+    if not pool:
+        st["used_captions"] = []
+        pool = list(bank["captions"])
+    for c in pool:
+        if c["signoff"] and c["signoff"] == st["last_signoff"]:
+            continue
+        if c["service"] and st["last_service"]:
+            continue
+        return c
+    return pool[0]
+
+
+def build_caption(c, st, bank):
+    parts = [c["title"]]
+    if c["body"]:
+        parts.append(c["body"])
+    if c["signoff"]:
+        parts.append(c["signoff"])
+    if c["service"]:
+        sl = bank["service_lines"]
+        parts.append(sl[st["service_i"] % len(sl)])
+        st["service_i"] += 1
+    parts.append(" ".join(c["tags"]))
+    return "\n\n".join(parts)
+
+
+# ---------------------------------------------------------------- render + checks
+def render_and_check(f):
+    slug = os.path.splitext(os.path.basename(f))[0]
+    out = f"videos/{slug}.mp4"
+    if not os.path.exists(out):
+        log("rendering", f)
+        subprocess.run([sys.executable, "make_sketch.py", f], check=True)
+    info = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=width,height:format=duration", "-of", "csv=p=0", out],
+                          capture_output=True, text=True).stdout.split()
+    ok = "1080,1920" in " ".join(info) and any(8.0 <= float(x) <= 10.0 for x in re.findall(r"\d+\.\d+", " ".join(info)))
+    if not ok:
+        raise RuntimeError(f"QA failed (size or length) for {out}: {info}")
+    from PIL import Image, ImageStat
+    for t in (0.0, 2.0, 4.5, 7.0, 9.0):
+        png = f"/tmp/qa_{slug}_{t}.png"
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", str(t), "-i", out, "-frames:v", "1", png], check=True)
+        if ImageStat.Stat(Image.open(png).convert("L")).mean[0] < 0.8:
+            raise RuntimeError(f"QA failed (empty frame at {t}s) for {out}")
+    log("QA passed:", out)
+    return out
+
+
+def git(*args, check=True):
+    return subprocess.run(["git", *args], check=check, capture_output=True, text=True)
+
+
+def wait_for_url(urls):
+    for attempt in range(8):
+        for u in urls:
+            try:
+                req = urllib.request.Request(u, headers={"Range": "bytes=0-1", "User-Agent": "motivationreclaimed-autofill/1.0"})
+                with urllib.request.urlopen(req, timeout=30) as r:
+                    if r.status in (200, 206):
+                        return u
+            except Exception:
+                pass
+        time.sleep(30)
+    return None
+
+
+# ---------------------------------------------------------------- main
+def main():
+    now = dt.datetime.now(UTC)
+    existing = fetch_scheduled()
+    log("queue per channel:", {c: len(v) for c, v in existing.items()},
+        "| last:", {c: (max(v).isoformat() if v else None) for c, v in existing.items()})
+    if not FORCE and is_healthy(now, existing):
+        log("Queue is healthy (24 h or more queued on every channel). Nothing to do.")
+        return
+    todo = plan(now, existing)
+    if not todo:
+        log("Queue is short but every slot up to the horizon is filled or at the 10-post cap. Nothing to do.")
+        return
+    bank = json.load(open("captions_bank.json", encoding="utf-8"))
+    st = load_state()
+    # assign a spec + caption to each slot (reuse an earlier assignment after a partial failure)
+    new_slots = [s for s, _ in todo if s.strftime("%Y-%m-%dT%H:%M:%SZ") not in st["slots"]]
+    specs = pick_specs(len(new_slots), now, st)
+    if len(specs) < len(new_slots):
+        log(f"Only {len(specs)} reusable specs available for {len(new_slots)} new slots; planning fewer.")
+    for s, (n, f) in zip(new_slots, specs):
+        c = pick_caption(st, bank)
+        text = build_caption(c, st, bank)
+        st["used_captions"].append(c["id"])
+        st["last_signoff"] = c["signoff"] or None
+        st["last_service"] = bool(c["service"])
+        st["slots"][s.strftime("%Y-%m-%dT%H:%M:%SZ")] = {"spec": os.path.basename(f)[:-3], "caption": text, "logged": False}
+    work = [(s, ch) for s, ch in todo if s.strftime("%Y-%m-%dT%H:%M:%SZ") in st["slots"]]
+    for s, ch in work:
+        a = st["slots"][s.strftime("%Y-%m-%dT%H:%M:%SZ")]
+        log(f"PLAN {s.isoformat()} -> {a['spec']} on {','.join(ch)}\n   {a['caption'].splitlines()[0]}")
+    if DRY:
+        log("DRY RUN: nothing rendered, committed or posted.")
+        return
+    if not work:
+        return
+    # render + QA
+    for s, _ in work:
+        render_and_check(f"specs/{st['slots'][s.strftime('%Y-%m-%dT%H:%M:%SZ')]['spec']}.py")
+    # commit + push so the videos have a public pinned URL
+    save_state(st)
+    git("config", "user.name", "motivationreclaimed-bot")
+    git("config", "user.email", "mr@reclaivo.com")
+    git("add", "videos", STATE_FILE)
+    if git("diff", "--cached", "--quiet", check=False).returncode:
+        git("commit", "-m", "Queue top-up: render recycled videos")
+        git("pull", "--rebase", "origin", "main")
+        git("push", "origin", "HEAD:main")
+    sha = git("rev-parse", "HEAD").stdout.strip()
+    errors = []
+    for s, channels in work:
+        key = s.strftime("%Y-%m-%dT%H:%M:%SZ")
+        a = st["slots"][key]
+        rel = f"videos/{a['spec']}.mp4"
+        url = wait_for_url([f"https://cdn.jsdelivr.net/gh/{REPO}@{sha}/{rel}", f"https://raw.githubusercontent.com/{REPO}/{sha}/{rel}"])
+        if not url:
+            errors.append(f"{rel}: video URL not reachable"); continue
+        title = a["caption"].splitlines()[0]
+        for ch in channels:
+            try:
+                pid = create_post(ch, s, a["caption"], url, title)
+                log(f"scheduled {ch} {key} {a['spec']} -> {pid}")
+            except Exception as e:
+                errors.append(f"{ch} {key}: {e}"); log("FAILED", ch, key, e)
+    # log to posted.md (only slots that had no errors)
+    bad = " ".join(errors)
+    lines = []
+    for s, _ in work:
+        key = s.strftime("%Y-%m-%dT%H:%M:%SZ")
+        a = st["slots"][key]
+        if not a["logged"] and key not in bad:
+            lines.append(f"{a['spec'][:3]} | {a['spec'][4:]} | RECYCLE | {key} | auto top-up via Buffer API (GitHub Action)")
+            a["logged"] = True
+    if lines:
+        with open("posted.md", "a", encoding="utf-8") as fh:
+            fh.write("\n".join(lines) + "\n")
+    # housekeeping: drop videos whose last slot is more than 3 days old
+    used = last_used()
+    for v in glob.glob("videos/*.mp4"):
+        n = int(os.path.basename(v)[:3])
+        if n in used and used[n] < now - dt.timedelta(days=3):
+            git("rm", "-q", "-f", v, check=False)
+    save_state(st)
+    git("add", "posted.md", STATE_FILE)
+    if git("diff", "--cached", "--quiet", check=False).returncode:
+        git("commit", "-m", "Queue top-up: log recycled posts")
+        git("pull", "--rebase", "origin", "main")
+        git("push", "origin", "HEAD:main")
+    if errors:
+        sys.exit("Finished with errors:\n" + "\n".join(errors))
+    log("Done.")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,45 @@
+name: Queue top-up (Buffer API)
+
+# Safety net under Claude's Monday/Thursday runs. Free: runs on GitHub, uses no Claude usage.
+# Every day it checks the Buffer queue and only acts if some channel has less than 24 hours queued.
+on:
+  schedule:
+    - cron: "30 12 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run: only read Buffer and print the plan"
+        type: boolean
+        default: true
+      force:
+        description: "Skip the 24-hour healthy check"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: queue-topup
+  cancel-in-progress: false
+
+jobs:
+  topup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install ffmpeg and Python packages
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y ffmpeg
+          pip install -r requirements.txt
+      - name: Top up the queue
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          DRY_RUN: ${{ (github.event_name == 'workflow_dispatch' && inputs.dry_run) && '1' || '0' }}
+          FORCE: ${{ (github.event_name == 'workflow_dispatch' && inputs.force) && '1' || '0' }}
+        run: python3 tools/autofill.py

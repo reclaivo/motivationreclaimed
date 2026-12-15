@@ -2,8 +2,8 @@
 """Queue top-up for Motivation Reclaimed through the Buffer GraphQL API.
 
 Runs in GitHub Actions (.github/workflows/queue-topup.yml). It costs NO Claude usage.
-It is the safety net under Claude's Monday/Thursday runs: if Buffer has less than 24 hours of
-posts queued, it re-renders the oldest-used specs and schedules them at the 12:00 / 21:00 UK slots
+It is the safety net under Claude's Monday/Thursday runs: if Buffer has less than 48 hours of
+posts queued, it re-renders the oldest-used specs and schedules them at the 12:00 UK slot (once a day)
 on Instagram, TikTok and YouTube, with a fresh caption from captions_bank.json.
 
 Env: BUFFER_API_KEY (repo secret), DRY_RUN=1 (only read Buffer and print the plan), FORCE=1 (skip the healthy check),
@@ -20,10 +20,10 @@ CHANNELS = {"instagram": "6b1c683f5ead0a865d9d057f", "tiktok": "6b1c68875ead0a86
 REPO = "reclaivo/motivationreclaimed"
 LONDON = ZoneInfo("Europe/London")
 UTC = dt.timezone.utc
-SLOT_HOURS = (12, 21)
+SLOT_HOURS = (12,)       # ONCE A DAY at 12:00 UK (owner, 15 Dec 2026; YouTube allows one post a day)
 MAX_PER_CHANNEL = 10      # Buffer free plan
-HEALTHY_HOURS = 24        # act only if some channel has less than this queued
-FILL_DAYS_AHEAD = 3       # fill up to the 21:00 slot of today + 3 days (leaves room for Claude's next run)
+HEALTHY_HOURS = 48        # act only if some channel has less than this queued (once a day: 2 posts ahead)
+FILL_DAYS_AHEAD = 3       # fill up to the 12:00 slot of today + 3 days (leaves room for Claude's next run)
 MIN_REUSE_DAYS = 14       # never reuse a spec used within this many days (oldest-used first anyway)
 STATE_FILE = "autofill_state.json"
 DRY = os.environ.get("DRY_RUN") == "1"
@@ -111,9 +111,9 @@ def create_post(channel, due, text, video_url, title):
 
 # ---------------------------------------------------------------- planning
 def slots_between(now, last_day_offset):
-    """UK 12:00 / 21:00 slots as UTC datetimes, from now+90min to the 21:00 slot of today+offset."""
+    """UK 12:00 slots (once a day) as UTC datetimes, from now+90min to the 12:00 slot of today+offset."""
     today = now.astimezone(LONDON).date()
-    end = dt.datetime.combine(today + dt.timedelta(days=last_day_offset), dt.time(21, 0), tzinfo=LONDON).astimezone(UTC)
+    end = dt.datetime.combine(today + dt.timedelta(days=last_day_offset), dt.time(12, 0), tzinfo=LONDON).astimezone(UTC)
     out = []
     for i in range(0, last_day_offset + 2):
         day = today + dt.timedelta(days=i)
@@ -157,6 +157,8 @@ def last_used():
     """spec number -> latest datetime it was posted or scheduled (from posted.md)."""
     res = {}
     for line in open("posted.md", encoding="utf-8"):
+        if "REMOVED" in line:
+            continue
         m = LINE.match(line)
         if m:
             d = dt.datetime.fromisoformat(f"{m.group(3)}T{m.group(4)}:00").replace(tzinfo=UTC)
@@ -275,7 +277,7 @@ def main():
     log("queue per channel:", {c: len(v) for c, v in existing.items()},
         "| last:", {c: (max(v).isoformat() if v else None) for c, v in existing.items()})
     if not FORCE and is_healthy(now, existing):
-        log("Queue is healthy (24 h or more queued on every channel). Nothing to do.")
+        log("Queue is healthy (48 h or more queued on every channel). Nothing to do.")
         return
     todo = plan(now, existing)
     if not todo:

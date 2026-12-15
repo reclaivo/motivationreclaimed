@@ -96,17 +96,17 @@ YouTube @motivation_reclaimed. Business email: mr@reclaivo.com.
    Never create duplicates.
 4. Append a line to `posted.md`: `NNN | slug | FORMAT | scheduled_at (UTC) | concept one-liner`. Commit + push.
 
-## Schedule — TWO posts EVERY day, never skip a day (owner, 9 Dec 2026)
-- Times: **12:00 and 21:00 UK** (Europe/London) every day, all three channels.
+## Schedule — ONE post EVERY day at 12:00 UK, never skip a day (owner, 15 Dec 2026: "we are only to be posting once a day")
+- Time: **12:00 UK** (Europe/London) every day, all three channels. NO 21:00 posts any more (YouTube returns a daily-limit error; Buffer allows 1 post a day on it).
 - Buffer FREE allows max **10 scheduled posts per channel at a time** — never queue more than 10 per channel.
-- Main runs: **Monday and Thursday**. Each run fills every empty 12:00/21:00 slot from the first slot at least 1 hour from
-  now up to and including **the next run day's 21:00 slot**, in order, never past 10 queued per channel:
-  Thursday run → up to Monday 21:00 (usually 8 videos: Fri–Mon). Monday run → up to Thursday 21:00 (usually 6: Tue–Thu).
+- Main runs: **Monday and Thursday**. Each run fills every empty 12:00 slot from the first slot at least 1 hour from
+  now up to and including **the next run day's 12:00 slot**, in order, never past 10 queued per channel:
+  Thursday run → up to Monday 12:00 (usually 4 videos: Fri–Mon). Monday run → up to Thursday 12:00 (usually 3: Tue–Thu).
 - Read posted.md for the last scheduled slot; never leave a gap, never double a slot.
 - Publer is gone (owner deleted its queue on 11 Dec 2026): every slot is ours. A slot already in posted.md is taken.
 
 ## NEVER-EMPTY SAFETY NET (owner, 11 Dec 2026: "make sure queue never runs out, have backups, in case the weekly limit is hit")
-Layers, cheapest first. The goal: at least 2 days of posts are always queued in Buffer.
+Layers, cheapest first. The goal: at least 2 days of posts (2 daily 12:00 posts) are always queued in Buffer.
 1. Main run Mon/Thu 09:47 (full creative run). 2. Catch-up Mon/Thu 14:47 and 19:47 (full run if the queue is short).
 3. Queue guard Tue/Fri 10:17 (cheap check; does nothing if 4+ days are queued).
 4. **RECYCLE MODE (no creative work, almost no usage):** whenever a run is short on usage, or finds the queue short and
@@ -117,8 +117,8 @@ Layers, cheapest first. The goal: at least 2 days of posts are always queued in 
    Recycled videos are fine on the channels: same message, new caption, never the same caption twice.
 5. **GITHUB ACTION (no Claude usage at all):** `.github/workflows/queue-topup.yml` runs `tools/autofill.py` every day at 12:30 UTC.
    It uses the Buffer API key stored as the repo secret `BUFFER_API_KEY` (never in chat, never in files). It only acts if some channel has
-   less than 24 h queued; then it renders the oldest-used specs (31+, unused for 14+ days), QA-checks them, commits them and schedules them
-   on all 3 channels at the 12:00/21:00 UK slots (max 10 per channel) with a fresh caption from `captions_bank.json` (each used once).
+   less than 48 h queued; then it renders the oldest-used specs (31+, unused for 14+ days), QA-checks them, commits them and schedules them
+   on all 3 channels at the 12:00 UK slot, once a day (max 10 per channel) with a fresh caption from `captions_bank.json` (each used once).
    It logs `NNN | slug | RECYCLE | ... (GitHub Action)` in posted.md and keeps `autofill_state.json`. Claude runs: `git pull` FIRST (the Action
    pushes commits), treat its slots as taken, and add new captions to `captions_bank.json` when it runs low (40 written; it reuses after all are used).
 6. If even that fails (connector down, repo down): log PENDING lines and stop; the next catch-up run continues.

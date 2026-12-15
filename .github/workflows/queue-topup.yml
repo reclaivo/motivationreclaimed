@@ -1,7 +1,7 @@
 name: Queue top-up (Buffer API)
 
 # Safety net under Claude's Monday/Thursday runs. Free: runs on GitHub, uses no Claude usage.
-# Every day it checks the Buffer queue and only acts if some channel has less than 24 hours queued.
+# Every day it checks the Buffer queue and only acts if some channel has less than 48 hours queued.
 on:
   schedule:
     - cron: "30 12 * * *"
@@ -12,7 +12,7 @@ on:
         type: boolean
         default: true
       force:
-        description: "Skip the 24-hour healthy check"
+        description: "Skip the 48-hour healthy check"
         type: boolean
         default: false
 

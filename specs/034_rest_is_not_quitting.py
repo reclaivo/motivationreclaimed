@@ -3,13 +3,13 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from engine_sketch.sketch import *
 from engine_sketch.rig import KNEEL, FLOOR_SIT, ARMS_UP, run
 DUR = 9.6
-CAPTION = """Rest is not quitting. Read that again.
+CAPTION = """Rest is part of self improvement, not a break from it.
 
-Tired isn't the same as finished. Sleep, then go again tomorrow.
+Tired isn't failing. Sleep, then walk on.
 
-Save this for when you need permission to rest. 🌙
+Send this to someone who needs it.
 
-#motivation #mentalstrength #selfimprovement #healing"""
+#motivation #selfimprovement #mentalhealth #positivity"""
 def frame(t):
     S=Sk(t)
     if t<2.2:

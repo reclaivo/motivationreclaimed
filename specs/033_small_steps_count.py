@@ -3,11 +3,13 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from engine_sketch.sketch import *
 from engine_sketch.rig import KNEEL, FLOOR_SIT, ARMS_UP, run
 DUR = 9.6
-CAPTION = """Small steps still count. Every single one of them.
+CAPTION = """Small steps still count, and consistency is built from them.
 
-You don't need to see the top. You just need the next step.
+Too slow? Count how many steps you've already taken.
 
-#discipline #consistency #motivation #progress #habits"""
+Animation by Pixevon: mr@reclaivo.com
+
+#motivation #consistency #habits #progress #youvegotthis"""
 def frame(t):
     S=Sk(t)
     if t<2.4:

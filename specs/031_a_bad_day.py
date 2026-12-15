@@ -3,13 +3,11 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from engine_sketch.sketch import *
 from engine_sketch.rig import KNEEL, FLOOR_SIT, ARMS_UP, run
 DUR = 9.6
-CAPTION = """A bad day is not a bad life. Remember that tonight.
+CAPTION = """One rough day doesn't decide your mindset or your life.
 
-Some days just rain on you. Let it. The sun still comes up tomorrow.
+I used to write off the whole week after one bad day. Now I wait for morning before I decide anything.
 
-Save this for the hard days.
-
-#motivation #mindset #selfimprovement #healing #dailymotivation"""
+#motivation #mindset #healing #hope"""
 def frame(t):
     S=Sk(t)
     if t<2.2:           # WIDE: tiny wolf walking along the line, a small cloud raining on him

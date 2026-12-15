@@ -3,13 +3,13 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from engine_sketch.sketch import *
 from engine_sketch.rig import KNEEL, FLOOR_SIT, ARMS_UP, run
 DUR = 9.6
-CAPTION = """Everything happens at the right time. Even when it feels slow.
+CAPTION = """Be patient with yourself. Discipline grows like a plant, slowly.
 
-I planted it and checked it every day. Nothing. Then one morning, everything.
+Nothing shows for weeks. Then one day there's a tree.
 
-Send this to someone who's still waiting.
+Save this for tomorrow.
 
-#motivation #patience #mindset #growthmindset"""
+#motivation #discipline #patience #progress"""
 def frame(t):
     S=Sk(t)
     if t<2.0:

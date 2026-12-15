@@ -80,3 +80,8 @@ NOTE 11 Dec 2026: handover to Buffer (account mr@reclaivo.com, connector BufferM
 068 | follow_the_light | SKETCH · SUN · FOLLOW THE LIGHT | 2026-12-16T12:00:00Z | sign with ?, distant sun, walks toward it  SERVICE
 069 | own_best_friend | SKETCH · MIRROR · BE YOUR OWN BEST FRIEND | 2026-12-16T21:00:00Z | 
 NOTE | 2026-12-11 | all 10 videos (060-069) scheduled on BufferMR, 30 posts, verified via list_posts (0 errors). Variety check: new message, props and hook card each, none repeat last 10. QA: passed (checked all frames on 060-069).
+031 | a_bad_day | RECYCLE | 2026-12-18T12:00:00Z | one rough day does not decide your life (new caption)
+032 | the_right_time | RECYCLE | 2026-12-18T21:00:00Z | PENDING YouTube only (Buffer: YouTube max 1 post per day); IG + TikTok scheduled | patience, plant grows
+033 | small_steps_count | RECYCLE | 2026-12-19T12:00:00Z | small steps still count (new caption)  SERVICE
+034 | rest_is_not_quitting | RECYCLE | 2026-12-19T21:00:00Z | PENDING YouTube only (same limit); IG + TikTok scheduled | rest is not quitting
+NOTE 15 Dec (queue guard): Buffer had only through 17 Dec 21:00 (2.5 days). Recycled 031-034 (jsDelivr pinned 7a27370), QA passed (checked 40 frames each). 10 of 12 posts scheduled; YouTube 21:00 slots on 18 and 19 Dec refused with "maximum number of posts YouTube allows in a day (1)". Not retried.

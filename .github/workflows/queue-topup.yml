@@ -1,7 +1,7 @@
 name: Queue top-up (Buffer API)
 
-# Safety net under Claude's Monday/Thursday runs. Free: runs on GitHub, uses no Claude usage.
-# Every day it checks the Buffer queue and only acts if some channel has less than 48 hours queued.
+# Free: runs on GitHub, uses no Claude usage. Every day it tops the Buffer queue up from stock.json (made by Claude's
+# Friday night run), one post a day at 12:00 UK. With an empty stock it recycles old videos if under 48 hours are queued.
 on:
   schedule:
     - cron: "30 12 * * *"

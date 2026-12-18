@@ -2,9 +2,10 @@
 """Queue top-up for Motivation Reclaimed through the Buffer GraphQL API.
 
 Runs in GitHub Actions (.github/workflows/queue-topup.yml). It costs NO Claude usage.
-It is the safety net under Claude's Monday/Thursday runs: if Buffer has less than 48 hours of
-posts queued, it re-renders the oldest-used specs and schedules them at the 12:00 UK slot (once a day)
-on Instagram, TikTok and YouTube, with a fresh caption from captions_bank.json.
+Claude makes a stock of ready videos once a week (Friday night) and lists them in stock.json (tools/stock.py).
+Every day this script tops the Buffer queue up from that stock (up to Buffer's 10-per-channel cap, one post a day at
+12:00 UK on Instagram, TikTok and YouTube). If the stock is empty it falls back to RECYCLE mode: it re-renders the
+oldest-used specs with a fresh caption from captions_bank.json, only when under 48 hours are queued.
 
 Env: BUFFER_API_KEY (repo secret), DRY_RUN=1 (only read Buffer and print the plan), FORCE=1 (skip the healthy check),
      MOCK_POSTS=1 (offline test, pretends the queue is empty, never touches the network).
@@ -23,7 +24,9 @@ UTC = dt.timezone.utc
 SLOT_HOURS = (12,)       # ONCE A DAY at 12:00 UK (owner, 15 Dec 2026; YouTube allows one post a day)
 MAX_PER_CHANNEL = 10      # Buffer free plan
 HEALTHY_HOURS = 48        # act only if some channel has less than this queued (once a day: 2 posts ahead)
-FILL_DAYS_AHEAD = 3       # fill up to the 12:00 slot of today + 3 days (leaves room for Claude's next run)
+FILL_DAYS_AHEAD = 3       # RECYCLE mode only: fill up to the 12:00 slot of today + 3 days
+STOCK_DAYS_AHEAD = 9      # STOCK mode: fill up to today + 9 days (10 posts per channel is the Buffer cap)
+STOCK_FILE = "stock.json"
 MIN_REUSE_DAYS = 14       # never reuse a spec used within this many days (oldest-used first anyway)
 STATE_FILE = "autofill_state.json"
 DRY = os.environ.get("DRY_RUN") == "1"
@@ -128,11 +131,11 @@ def has_slot(times, slot):
     return any(abs((t - slot).total_seconds()) < 600 for t in times)
 
 
-def plan(now, existing):
+def plan(now, existing, days_ahead=FILL_DAYS_AHEAD):
     """Returns [(slot, [channels missing it])] respecting the 10-per-channel cap."""
     count = {c: len(v) for c, v in existing.items()}
     out = []
-    for s in slots_between(now, FILL_DAYS_AHEAD):
+    for s in slots_between(now, days_ahead):
         miss = [c for c in CHANNELS if not has_slot(existing[c], s) and count[c] < MAX_PER_CHANNEL]
         if miss:
             for c in miss:
@@ -167,6 +170,21 @@ def last_used():
     return res
 
 
+def load_stock():
+    if os.path.exists(STOCK_FILE):
+        return json.load(open(STOCK_FILE, encoding="utf-8"))
+    return {"items": []}
+
+
+def save_stock(sk):
+    json.dump(sk, open(STOCK_FILE, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+
+
+def stock_specs(sk):
+    """spec numbers that belong to the stock and are not yet scheduled (never recycle these)."""
+    return {int(i["spec"][:3]) for i in sk["items"] if i["status"] in ("ready", "assigned")}
+
+
 def load_state():
     if os.path.exists(STATE_FILE):
         return json.load(open(STATE_FILE))
@@ -186,9 +204,9 @@ def spec_files():
     return out
 
 
-def pick_specs(count, now, st):
+def pick_specs(count, now, st, sk):
     used = last_used()
-    reserved = {int(v["spec"][:3]) for v in st["slots"].values()}
+    reserved = {int(v["spec"][:3]) for v in st["slots"].values()} | stock_specs(sk)
     cands = []
     for n, f in spec_files().items():
         if n in reserved:
@@ -273,13 +291,18 @@ def wait_for_url(urls):
 # ---------------------------------------------------------------- main
 def main():
     now = dt.datetime.now(UTC)
+    sk = load_stock()
+    ready = [i for i in sk["items"] if i["status"] == "ready"]
+    use_stock = bool(ready) or any(i["status"] == "assigned" for i in sk["items"])
+    log(f"stock: {len(ready)} ready, {sum(i['status']=='assigned' for i in sk['items'])} assigned, "
+        f"{sum(i['status']=='scheduled' for i in sk['items'])} scheduled")
     existing = fetch_scheduled()
     log("queue per channel:", {c: len(v) for c, v in existing.items()},
         "| last:", {c: (max(v).isoformat() if v else None) for c, v in existing.items()})
-    if not FORCE and is_healthy(now, existing):
-        log("Queue is healthy (48 h or more queued on every channel). Nothing to do.")
+    if not use_stock and not FORCE and is_healthy(now, existing):
+        log("Queue is healthy (48 h or more queued on every channel) and the stock is empty. Nothing to do.")
         return
-    todo = plan(now, existing)
+    todo = plan(now, existing, STOCK_DAYS_AHEAD if use_stock else FILL_DAYS_AHEAD)
     if not todo:
         log("Queue is short but every slot up to the horizon is filled or at the 10-post cap. Nothing to do.")
         return
@@ -287,7 +310,20 @@ def main():
     st = load_state()
     # assign a spec + caption to each slot (reuse an earlier assignment after a partial failure)
     new_slots = [s for s, _ in todo if s.strftime("%Y-%m-%dT%H:%M:%SZ") not in st["slots"]]
-    specs = pick_specs(len(new_slots), now, st)
+    new_slots.sort()
+    # 1) stock first, in order
+    for s in list(new_slots):
+        item = next((i for i in sk["items"] if i["status"] == "ready"), None)
+        if not item:
+            break
+        key = s.strftime("%Y-%m-%dT%H:%M:%SZ")
+        st["slots"][key] = {"spec": item["spec"], "caption": item["caption"], "logged": False, "stock": True}
+        item["status"], item["slot"] = "assigned", key
+        new_slots.remove(s)
+    # 2) recycle only for the first FILL_DAYS_AHEAD days if the stock ran out
+    horizon = now + dt.timedelta(days=FILL_DAYS_AHEAD + 1)
+    new_slots = [s for s in new_slots if s <= horizon]
+    specs = pick_specs(len(new_slots), now, st, sk)
     if len(specs) < len(new_slots):
         log(f"Only {len(specs)} reusable specs available for {len(new_slots)} new slots; planning fewer.")
     for s, (n, f) in zip(new_slots, specs):
@@ -310,10 +346,10 @@ def main():
     for s, _ in work:
         render_and_check(f"specs/{st['slots'][s.strftime('%Y-%m-%dT%H:%M:%SZ')]['spec']}.py")
     # commit + push so the videos have a public pinned URL
-    save_state(st)
+    save_state(st); save_stock(sk)
     git("config", "user.name", "motivationreclaimed-bot")
     git("config", "user.email", "mr@reclaivo.com")
-    git("add", "videos", STATE_FILE)
+    git("add", "videos", STATE_FILE, STOCK_FILE)
     if git("diff", "--cached", "--quiet", check=False).returncode:
         git("commit", "-m", "Queue top-up: render recycled videos")
         git("pull", "--rebase", "origin", "main")
@@ -341,8 +377,12 @@ def main():
         key = s.strftime("%Y-%m-%dT%H:%M:%SZ")
         a = st["slots"][key]
         if not a["logged"] and key not in bad:
-            lines.append(f"{a['spec'][:3]} | {a['spec'][4:]} | RECYCLE | {key} | auto top-up via Buffer API (GitHub Action)")
+            kind = "STOCK" if a.get("stock") else "RECYCLE"
+            lines.append(f"{a['spec'][:3]} | {a['spec'][4:]} | {kind} | {key} | auto top-up via Buffer API (GitHub Action)")
             a["logged"] = True
+            for i in sk["items"]:
+                if i.get("slot") == key:
+                    i["status"] = "scheduled"
     if lines:
         with open("posted.md", "a", encoding="utf-8") as fh:
             fh.write("\n".join(lines) + "\n")
@@ -350,10 +390,10 @@ def main():
     used = last_used()
     for v in glob.glob("videos/*.mp4"):
         n = int(os.path.basename(v)[:3])
-        if n in used and used[n] < now - dt.timedelta(days=3):
+        if n in used and n not in stock_specs(sk) and used[n] < now - dt.timedelta(days=3):
             git("rm", "-q", "-f", v, check=False)
-    save_state(st)
-    git("add", "posted.md", STATE_FILE)
+    save_state(st); save_stock(sk)
+    git("add", "posted.md", STATE_FILE, STOCK_FILE)
     if git("diff", "--cached", "--quiet", check=False).returncode:
         git("commit", "-m", "Queue top-up: log recycled posts")
         git("pull", "--rebase", "origin", "main")

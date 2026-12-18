@@ -97,41 +97,39 @@ YouTube @motivation_reclaimed. Business email: mr@reclaivo.com.
 4. Append a line to `posted.md`: `NNN | slug | FORMAT | scheduled_at (UTC) | concept one-liner`. Commit + push.
 
 ## Schedule — ONE post EVERY day at 12:00 UK, never skip a day (owner, 15 Dec 2026: "we are only to be posting once a day")
-- Time: **12:00 UK** (Europe/London) every day, all three channels. NO 21:00 posts any more (YouTube returns a daily-limit error; Buffer allows 1 post a day on it).
-- Buffer FREE allows max **10 scheduled posts per channel at a time** — never queue more than 10 per channel.
-- Main runs: **Monday and Thursday**. Each run fills every empty 12:00 slot from the first slot at least 1 hour from
-  now up to and including **the next run day's 12:00 slot**, in order, never past 10 queued per channel:
-  Thursday run → up to Monday 12:00 (usually 4 videos: Fri–Mon). Monday run → up to Thursday 12:00 (usually 3: Tue–Thu).
-- Read posted.md for the last scheduled slot; never leave a gap, never double a slot.
+- Time: **12:00 UK** (Europe/London) every day, all three channels. NO 21:00 posts (YouTube returns a daily-limit error; Buffer allows 1 post a day on it).
+- Buffer FREE allows max **10 scheduled posts per channel at a time** (about 10 days). Never queue more than 10 per channel.
+- **WEEKLY STOCK SYSTEM (owner, 18 Dec 2026: "run the top-up once a week on Friday night, make extra posts, save the rest in GitHub and use the
+  Buffer API key to keep scheduling them").** Claude works ONCE A WEEK; GitHub does the daily scheduling for free.
+  - **Friday night run (21:47 UK):** make NEW videos (full creative run: ideas.md, preview sheet, render, QUALITY GATE) until the stock holds
+    **14 ready videos** (`python3 tools/stock.py status`; first run: 14, then about 7 a week). For each video: commit the spec + video, write its full
+    caption (title line under 90 characters, body, optional sign-off, optional animation service line, 3-5 hashtags, all caption rules below) and run
+    `python3 tools/stock.py add NNN_slug "<caption>"`. Do NOT schedule in Buffer and do NOT write posted.md lines for stock videos: the Action does both.
+    Also top up `captions_bank.json` if under 15 unused captions remain. Commit + push (`git pull` first, the Action pushes too).
+  - **GitHub Action (every day 12:30 UTC, no Claude usage):** `tools/autofill.py` fills every empty 12:00 slot up to today+9 days (the Buffer cap) from the
+    stock, oldest first, on all 3 channels, logs `STOCK` lines in posted.md and marks the item scheduled in `stock.json`. Videos stay in the repo until
+    their post time has passed (Buffer fetches the URL later); the Action removes them 3 days after.
+  - **Sunday backup check (10:17 UK, cheap):** `git pull`, `python3 tools/stock.py status`. If 7 or more are ready: reply "Stock OK." and stop. Also read
+    the last Action run (unauthenticated `https://api.github.com/repos/reclaivo/motivationreclaimed/actions/runs?per_page=3`); if it failed, report it.
+    Otherwise (fewer than 7 ready, so Friday failed or was short) do the full Friday run now.
+  - **If Claude is out of usage for weeks:** stock (14) + Buffer queue (10 days) is about 3 weeks of cover, then the Action falls back to RECYCLE MODE.
+- Read posted.md for the last scheduled slot; never leave a gap, never double a slot, never two posts on one day.
 - Publer is gone (owner deleted its queue on 11 Dec 2026): every slot is ours. A slot already in posted.md is taken.
 
 ## NEVER-EMPTY SAFETY NET (owner, 11 Dec 2026: "make sure queue never runs out, have backups, in case the weekly limit is hit")
-Layers, cheapest first. The goal: at least 2 days of posts (2 daily 12:00 posts) are always queued in Buffer.
-1. Main run Mon/Thu 09:47 (full creative run). 2. Catch-up Mon/Thu 14:47 and 19:47 (full run if the queue is short).
-3. Queue guard Tue/Fri 10:17 (cheap check; does nothing if 4+ days are queued).
-4. **RECYCLE MODE (no creative work, almost no usage):** whenever a run is short on usage, or finds the queue short and
-   cannot do a full run, do NOT write new stories. Instead pick the oldest-used specs in `specs/031`-`059` (order by the
-   posting date in posted.md, never one used in the last 30 days), render each with `python3 make_sketch.py specs/NNN_slug.py`
-   (about 15 s, no preview sheet), run `tools/qa.py` automatically (pass/fail only), give it a NEW short caption (rewrite
-   the first line and body, keep the rules), and schedule it as a normal post. Log it as `NNN | slug | RECYCLE | ...`.
-   Recycled videos are fine on the channels: same message, new caption, never the same caption twice.
-5. **GITHUB ACTION (no Claude usage at all):** `.github/workflows/queue-topup.yml` runs `tools/autofill.py` every day at 12:30 UTC.
-   It uses the Buffer API key stored as the repo secret `BUFFER_API_KEY` (never in chat, never in files). It only acts if some channel has
-   less than 48 h queued; then it renders the oldest-used specs (31+, unused for 14+ days), QA-checks them, commits them and schedules them
-   on all 3 channels at the 12:00 UK slot, once a day (max 10 per channel) with a fresh caption from `captions_bank.json` (each used once).
-   It logs `NNN | slug | RECYCLE | ... (GitHub Action)` in posted.md and keeps `autofill_state.json`. Claude runs: `git pull` FIRST (the Action
-   pushes commits), treat its slots as taken, and add new captions to `captions_bank.json` when it runs low (40 written; it reuses after all are used).
-6. If even that fails (connector down, repo down): log PENDING lines and stop; the next catch-up run continues.
-Always keep the newest batch's spare ideas in ideas.md so a run never has to invent from nothing.
-Buffer free limit is 10 scheduled posts per channel (about 5 days), so never rely on a long queue: rely on the layers above.
-
-## Catch-up task (5 h after each main run: main run Mon & Thu 09:47 UK; catch-up Mon & Thu 14:47 and 19:47 UK)
-If posted.md has NO post scheduled more than 24 hours from now, the main run failed → do the full main run now.
-Else, if posted.md has lines marked PENDING, schedule those (next free slots, never in the past). Else stop at once.
+Layers, cheapest first. Goal: the Buffer queue never runs dry.
+1. Friday night run makes the stock (above). 2. Sunday backup check repeats it if Friday failed.
+3. **GITHUB ACTION** (`.github/workflows/queue-topup.yml`, `tools/autofill.py`, uses the repo secret `BUFFER_API_KEY`, never in chat or files) drains the
+   stock into Buffer daily. When the stock is empty it uses **RECYCLE MODE** itself: only if under 48 h are queued, it re-renders the oldest-used specs
+   (31+, unused for 14+ days), QA-checks them and schedules them with a fresh caption from `captions_bank.json` (each used once), logging `RECYCLE` lines.
+4. **RECYCLE MODE for Claude** (when a run is short on usage): pick the oldest-used specs in `specs/031`-`059`, render with `python3 make_sketch.py`,
+   run `tools/qa.py` (pass/fail), write a NEW caption, add to the stock with `tools/stock.py add`. Same message, new caption, never the same caption twice.
+5. If even that fails (connector down, repo down): say so in the report; the Sunday check continues.
+Always keep spare ideas in ideas.md so a run never has to invent from nothing.
 
 ## If Buffer is unavailable (connector down / errors)
 Still make, render, QA, commit and push the videos; log each `NNN | slug | FORMAT | PENDING (buffer unavailable) | planned_slot | concept`.
-The catch-up task posts them later (past slots move to the next free slots). Don't retry in a loop.
+The Action or the Sunday check schedules them later (past slots move to the next free slots). Don't retry in a loop.
 
 ## Animation service mention (owner rule — the owner sells custom animations)
 - About **1 in 5** captions end with one low-key line before the hashtags, varied, e.g. "Animation by Pixevon — mr@reclaivo.com" / "We animate for brands too: mr@reclaivo.com". Subtle, never an advert, never two in a row; log `SERVICE` in the posted.md concept line. (Nothing extra on screen.)

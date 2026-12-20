@@ -13,3 +13,4 @@ Every scheduled Claude run appends one line per step here, so a silent failure i
 14:36Z | sunday backup | 074_first_step rendered, QA passed (checked 39 frames), stock add done
 14:36Z | sunday backup | 075_stop_and_notice rendered, QA passed (checked 39 frames), stock add done
 14:36Z | sunday backup | 076_not_alone rendered, QA passed (checked 39 frames), stock add done
+14:37Z | sunday backup | pushed, stock 7 ready, finished (14 not reached, 7 minimum met)

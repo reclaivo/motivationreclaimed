@@ -10,7 +10,7 @@ Nothing showing doesn't mean nothing's happening. Habits grow their roots first.
 
 What are you quietly working on?
 
-We animate for brands too: mr@pixevon.com
+For enquiries: mr@reclaivo.com
 
 #motivation #growthmindset #patience #habits"""
 def soil(S,gy,x0=0,x1=W):

@@ -103,7 +103,7 @@ YouTube @motivation_reclaimed. Business email: mr@reclaivo.com.
   Buffer API key to keep scheduling them").** Claude works ONCE A WEEK; GitHub does the daily scheduling for free.
   - **Friday night run (21:47 UK):** make NEW videos (full creative run: ideas.md, preview sheet, render, QUALITY GATE) until the stock holds
     **14 ready videos** (`python3 tools/stock.py status`; first run: 14, then about 7 a week). For each video: commit the spec + video, write its full
-    caption (title line under 90 characters, body, optional sign-off, optional animation service line, 3-5 hashtags, all caption rules below) and run
+    caption (title line under 90 characters, body, optional sign-off, optional "For enquiries" line, 3-5 hashtags, all caption rules below) and run
     `python3 tools/stock.py add NNN_slug "<caption>"`. Do NOT schedule in Buffer and do NOT write posted.md lines for stock videos: the Action does both.
     Also top up `captions_bank.json` if under 15 unused captions remain. Commit + push (`git pull` first, the Action pushes too).
   - **GitHub Action (every day 12:30 UTC, no Claude usage):** `tools/autofill.py` fills every empty 12:00 slot up to today+9 days (the Buffer cap) from the
@@ -131,8 +131,9 @@ Always keep spare ideas in ideas.md so a run never has to invent from nothing.
 Still make, render, QA, commit and push the videos; log each `NNN | slug | FORMAT | PENDING (buffer unavailable) | planned_slot | concept`.
 The Action or the Sunday check schedules them later (past slots move to the next free slots). Don't retry in a loop.
 
-## Animation service mention (owner rule — the owner sells custom animations)
-- About **1 in 5** captions end with one low-key line before the hashtags, varied, e.g. "Animation by Pixevon — mr@reclaivo.com" / "We animate for brands too: mr@reclaivo.com". Subtle, never an advert, never two in a row; log `SERVICE` in the posted.md concept line. (Nothing extra on screen.)
+## Enquiries line (owner rule, 20 Dec 2026)
+- About **1 in 5** captions end with one low-key line before the hashtags: exactly "For enquiries: mr@reclaivo.com". Never two in a row; log `SERVICE` in the posted.md concept line.
+- NEVER mention Pixevon, animation services or custom animations in any caption, hashtag, title or on screen. The owner banned it.
 
 ## Monthly analytics check (1st of each month, separate scheduled task)
 Use the Buffer connector's analytics/insights tools for last month (if it has none, write that in insights.md and stop):

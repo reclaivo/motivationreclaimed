@@ -9,7 +9,7 @@ CAPTION = """Good enough for now is a habit worth building. Perfect can wait.
 
 Spent an hour on one circle. Stepped back and it was already fine.
 
-Animation by Pixevon — mr@pixevon.com
+For enquiries: mr@reclaivo.com
 
 #motivation #habits #progress #positivity"""
 COMMENT = "What are you still redrawing that's already good enough?"

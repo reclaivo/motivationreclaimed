@@ -10,7 +10,7 @@ You don't have to be quick to get somewhere. Look behind you: every one of those
 
 What are you slowly getting better at?
 
-We animate for brands too: mr@pixevon.com
+For enquiries: mr@reclaivo.com
 
 #motivation #progress #consistency #patience"""
 def snail(S,x,gy,k=1.0):

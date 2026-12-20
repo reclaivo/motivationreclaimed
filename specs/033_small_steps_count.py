@@ -7,7 +7,7 @@ CAPTION = """Small steps still count, and consistency is built from them.
 
 Too slow? Count how many steps you've already taken.
 
-Animation by Pixevon: mr@reclaivo.com
+For enquiries: mr@reclaivo.com
 
 #motivation #consistency #habits #progress #youvegotthis"""
 def frame(t):

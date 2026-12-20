@@ -116,6 +116,9 @@ YouTube @motivation_reclaimed. Business email: mr@reclaivo.com.
 - Read posted.md for the last scheduled slot; never leave a gap, never double a slot, never two posts on one day.
 - Publer is gone (owner deleted its queue on 11 Dec 2026): every slot is ours. A slot already in posted.md is taken.
 
+## RUN LOGGING AND NEVER-SILENT RULE (owner, 20 Dec 2026: "this needs automation not my involvement")
+Every scheduled Claude run (Friday stock run, Sunday backup) MUST: (1) as soon as the repo is cloned, append "<UTC time> | <task> | started | stock <n> ready" to `reports/claude_run_log.md`, commit and push (git pull --rebase first); (2) append one line after every step (status read, each video rendered and QA checked, each `stock.py add`, each push); (3) never end silently: if blocked (no repo access, permission, usage limit, tool missing, push fails), write the exact error text to the log and push it if possible, say it in the final report, and continue with whatever is still possible; (4) a Friday run is not finished until 14 videos are in the stock, a Sunday run not until at least 7 are, unless a blocker is logged.
+
 ## NEVER-EMPTY SAFETY NET (owner, 11 Dec 2026: "make sure queue never runs out, have backups, in case the weekly limit is hit")
 Layers, cheapest first. Goal: the Buffer queue never runs dry.
 1. Friday night run makes the stock (above). 2. Sunday backup check repeats it if Friday failed.

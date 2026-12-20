@@ -90,3 +90,8 @@ NOTE 15 Dec (queue guard): Buffer had only through 17 Dec 21:00 (2.5 days). Recy
 032 | the_right_time | RECYCLE | 2026-12-23T12:00:00Z | moved from the removed 21:00 slot (new caption: be patient with yourself)
 034 | rest_is_not_quitting | RECYCLE | 2026-12-24T12:00:00Z | moved from the removed 21:00 slot (new caption: rest is part of self improvement)
 NOTE 15 Dec: OWNER SAYS ONCE A DAY (YouTube error: daily posting limit). Schedule is now 12:00 UK only, all 3 channels. All 21:00 posts removed from Buffer and the videos moved to 12:00 slots 20-24 Dec. A 'Most worries shrink' video (originally Thu 17 Dec 21:00) is now Tue 22 Dec 12:00; a 'Progress is rarely a straight line' video is Thu 17 Dec 12:00. Those two came from the 14 Dec run, which never committed its specs or log to GitHub.
+070 | still_here | STOCK | 2026-12-25T12:00:00Z | auto top-up via Buffer API (GitHub Action)
+071 | wrong_turn | STOCK | 2026-12-26T12:00:00Z | auto top-up via Buffer API (GitHub Action)
+072 | seasons_change | STOCK | 2026-12-27T12:00:00Z | auto top-up via Buffer API (GitHub Action)
+073 | enough_for_today | STOCK | 2026-12-28T12:00:00Z | auto top-up via Buffer API (GitHub Action)
+074 | first_step | STOCK | 2026-12-29T12:00:00Z | auto top-up via Buffer API (GitHub Action)

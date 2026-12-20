@@ -1,1 +1,46 @@
-{"items": []}
+{
+ "items": [
+  {
+   "spec": "070_still_here",
+   "caption": "Hard week? Motivation can wait. You only have to stay until morning.\n\nI didn't feel strong. I just kept going until it got lighter.\n\nSend this to someone who needs it.\n\n#motivation #hope #mindset #healing",
+   "status": "ready",
+   "slot": null
+  },
+  {
+   "spec": "071_wrong_turn",
+   "caption": "Took a wrong turn? That's part of building a better mindset.\n\nA dead end only means the path goes somewhere else.\n\n#mindset #motivation #selfimprovement #growthmindset",
+   "status": "ready",
+   "slot": null
+  },
+  {
+   "spec": "072_seasons_change",
+   "caption": "I keep telling myself hard seasons end. Consistency is how I wait. 🌱\n\nWinter doesn't last. Keep walking.\n\nSave this for tomorrow.\n\n#motivation #consistency #patience #hope",
+   "status": "ready",
+   "slot": null
+  },
+  {
+   "spec": "073_enough_for_today",
+   "caption": "Enough for today is a real kind of discipline.\n\nStopped when it got dark. Looked at what I'd built. Not bad.\n\nFor enquiries: mr@reclaivo.com\n\n#discipline #motivation #habits #positivity",
+   "status": "ready",
+   "slot": null
+  },
+  {
+   "spec": "074_first_step",
+   "caption": "The first step is the hardest part of any habit. Take it anyway.\n\nThen the next one is easier.\n\nFollow for more.\n\n#motivation #habits #progress #youvegotthis",
+   "status": "ready",
+   "slot": null
+  },
+  {
+   "spec": "075_stop_and_notice",
+   "caption": "You don't need more motivation. You need one slow minute. 🌼\n\nLook around. Something small is waiting for you.\n\n#motivation #mindset #positivity #dailymotivation",
+   "status": "ready",
+   "slot": null
+  },
+  {
+   "spec": "076_not_alone",
+   "caption": "Feeling alone? Keep your mindset soft. You're not as alone as it feels.\n\nEven the quiet nights have a light somewhere.\n\nSend this to someone who needs it.\n\n#mindset #motivation #hope #mentalhealth",
+   "status": "ready",
+   "slot": null
+  }
+ ]
+}

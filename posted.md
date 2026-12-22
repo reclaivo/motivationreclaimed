@@ -96,3 +96,4 @@ NOTE 15 Dec: OWNER SAYS ONCE A DAY (YouTube error: daily posting limit). Schedul
 073 | enough_for_today | STOCK | 2026-12-28T12:00:00Z | auto top-up via Buffer API (GitHub Action)
 074 | first_step | STOCK | 2026-12-29T12:00:00Z | auto top-up via Buffer API (GitHub Action)
 075 | stop_and_notice | STOCK | 2026-12-30T12:00:00Z | auto top-up via Buffer API (GitHub Action)
+076 | not_alone | STOCK | 2026-12-31T12:00:00Z | auto top-up via Buffer API (GitHub Action)

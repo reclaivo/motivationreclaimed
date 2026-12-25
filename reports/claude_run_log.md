@@ -15,3 +15,20 @@ Every scheduled Claude run appends one line per step here, so a silent failure i
 14:36Z | sunday backup | 076_not_alone rendered, QA passed (checked 39 frames), stock add done
 14:37Z | sunday backup | pushed, stock 7 ready, finished (14 not reached, 7 minimum met)
 2026-12-25T21:51:13Z | friday run | started | stock 0 ready (7 scheduled)
+21:54Z | friday run | status read: 0 ready, need 14; planning specs 077-090
+21:55Z | friday run | wrote specs 077-090, previews made
+21:55Z | friday run | previews checked, fixed 084 text/sun overlap, rendering 14
+22:01Z | friday run | 077_do_it_scared rendered, QA passed (checked ~39 frames), stock add done
+22:01Z | friday run | 078_your_own_pace rendered, QA passed (checked ~39 frames), stock add done
+22:01Z | friday run | 079_big_things_start_small rendered, QA passed (checked ~39 frames), stock add done
+22:01Z | friday run | 080_cleared_bigger rendered, QA passed (checked ~39 frames), stock add done
+22:01Z | friday run | 081_feelings_are_weather rendered, QA passed (checked ~39 frames), stock add done
+22:01Z | friday run | 082_future_you_thanks rendered, QA passed (checked ~39 frames), stock add done
+22:01Z | friday run | 083_start_where_you_are rendered, QA passed (checked ~39 frames), stock add done
+22:01Z | friday run | 084_view_is_coming rendered, QA passed (checked ~39 frames), stock add done
+22:01Z | friday run | 085_break_it_up rendered, QA passed (checked ~39 frames), stock add done
+22:01Z | friday run | 086_enjoy_the_walk rendered, QA passed (checked ~39 frames), stock add done
+22:01Z | friday run | 087_work_in_progress rendered, QA passed (checked ~39 frames), stock add done
+22:01Z | friday run | 088_keep_your_word rendered, QA passed (checked ~39 frames), stock add done
+22:01Z | friday run | 089_draw_a_new_door rendered, QA passed (checked ~39 frames), stock add done
+22:01Z | friday run | 090_next_right_thing rendered, QA passed (checked ~39 frames), stock add done

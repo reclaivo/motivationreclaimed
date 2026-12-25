@@ -32,3 +32,4 @@ Every scheduled Claude run appends one line per step here, so a silent failure i
 22:01Z | friday run | 088_keep_your_word rendered, QA passed (checked ~39 frames), stock add done
 22:01Z | friday run | 089_draw_a_new_door rendered, QA passed (checked ~39 frames), stock add done
 22:01Z | friday run | 090_next_right_thing rendered, QA passed (checked ~39 frames), stock add done
+22:01Z | friday run | pushed, stock 14 ready, finished

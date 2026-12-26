@@ -97,3 +97,7 @@ NOTE 15 Dec: OWNER SAYS ONCE A DAY (YouTube error: daily posting limit). Schedul
 074 | first_step | STOCK | 2026-12-29T12:00:00Z | auto top-up via Buffer API (GitHub Action)
 075 | stop_and_notice | STOCK | 2026-12-30T12:00:00Z | auto top-up via Buffer API (GitHub Action)
 076 | not_alone | STOCK | 2026-12-31T12:00:00Z | auto top-up via Buffer API (GitHub Action)
+077 | do_it_scared | STOCK | 2027-01-01T12:00:00Z | auto top-up via Buffer API (GitHub Action)
+078 | your_own_pace | STOCK | 2027-01-02T12:00:00Z | auto top-up via Buffer API (GitHub Action)
+079 | big_things_start_small | STOCK | 2027-01-03T12:00:00Z | auto top-up via Buffer API (GitHub Action)
+080 | cleared_bigger | STOCK | 2027-01-04T12:00:00Z | auto top-up via Buffer API (GitHub Action)

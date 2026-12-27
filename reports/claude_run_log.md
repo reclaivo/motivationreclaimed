@@ -33,3 +33,6 @@ Every scheduled Claude run appends one line per step here, so a silent failure i
 22:01Z | friday run | 089_draw_a_new_door rendered, QA passed (checked ~39 frames), stock add done
 22:01Z | friday run | 090_next_right_thing rendered, QA passed (checked ~39 frames), stock add done
 22:01Z | friday run | pushed, stock 14 ready, finished
+2026-12-27T10:18:10Z | sunday backup | started | stock 10 ready
+2026-12-27T10:18:10Z | sunday backup | status read | 10 ready, 11 scheduled (>=7, no render needed)
+2026-12-27T10:18:13Z | sunday backup | action check | latest run 2026-12-26 success; Stock OK

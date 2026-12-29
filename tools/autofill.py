@@ -289,6 +289,51 @@ def wait_for_url(urls):
 
 
 # ---------------------------------------------------------------- main
+def heal_youtube(now, existing, st):
+    """Self-heal (20-29 Dec 2026): Buffer's YouTube daily limit is a rolling 24 hours, so a post that sits exactly 24 h
+    after the previous one sometimes errors ("would go over this channel's daily posting limit"; seen 15, 17, 19, 29 Dec).
+    This re-queues the same video (same caption) on YouTube ONLY, one day after YouTube's last queued slot, so the video is
+    never lost and nothing cascades. Instagram and TikTok are untouched. Never raises: a failure here must not stop the top-up."""
+    if MOCK:
+        return
+    try:
+        st.setdefault("healed", [])
+        q = ('query { posts(first: 20, input: {organizationId: "%s", filter: {status: [error], channelIds: ["%s"]}}) '
+             '{ edges { node { id dueAt text error { message } } } } }') % (ORG, CHANNELS["youtube"])
+        for e in gql(q)["posts"]["edges"]:
+            n = e["node"]
+            msg = ((n.get("error") or {}).get("message") or "").lower()
+            if "daily posting limit" not in msg or n["id"] in st["healed"] or not n.get("dueAt"):
+                continue
+            due = parse_iso(n["dueAt"])
+            if due < now - dt.timedelta(days=3):
+                continue
+            key = due.strftime("%Y-%m-%dT%H:%M:%SZ")
+            a = st["slots"].get(key)
+            if not a or not os.path.exists(f"videos/{a['spec']}.mp4"):
+                log(f"HEAL skipped {n['id']}: no spec or video file for {key}"); continue
+            yt = existing["youtube"]
+            if len(yt) >= MAX_PER_CHANNEL:
+                log("HEAL skipped: YouTube queue at the 10 cap"); continue
+            last = max(yt) if yt else now
+            day = last.astimezone(LONDON).date() + dt.timedelta(days=1)
+            new = dt.datetime.combine(day, dt.time(12, 0), tzinfo=LONDON).astimezone(UTC)
+            log(f"HEAL {n['id']} ({a['spec']}) failed on the daily limit -> YouTube only at {new.isoformat()}")
+            if DRY:
+                continue
+            sha = git("rev-parse", "HEAD").stdout.strip()
+            rel = f"videos/{a['spec']}.mp4"
+            url = wait_for_url([f"https://cdn.jsdelivr.net/gh/{REPO}@{sha}/{rel}", f"https://raw.githubusercontent.com/{REPO}/{sha}/{rel}"])
+            if not url:
+                log("HEAL skipped: video URL not reachable"); continue
+            pid = create_post("youtube", new, a["caption"], url, a["caption"].splitlines()[0])
+            st["healed"].append(n["id"])
+            yt.append(new)
+            log(f"HEAL scheduled youtube {new.isoformat()} -> {pid}")
+    except BaseException as ex:  # never stop the top-up
+        log("HEAL failed (ignored):", repr(ex)[:300])
+
+
 def main():
     now = dt.datetime.now(UTC)
     sk = load_stock()
@@ -299,6 +344,18 @@ def main():
     existing = fetch_scheduled()
     log("queue per channel:", {c: len(v) for c, v in existing.items()},
         "| last:", {c: (max(v).isoformat() if v else None) for c, v in existing.items()})
+    st0 = load_state()
+    n_healed = len(st0.get("healed", []))
+    heal_youtube(now, existing, st0)
+    if not DRY and len(st0.get("healed", [])) != n_healed:
+        save_state(st0)  # commit at once so a later run never heals the same post twice
+        git("config", "user.name", "motivationreclaimed-bot")
+        git("config", "user.email", "mr@reclaivo.com")
+        git("add", STATE_FILE)
+        if git("diff", "--cached", "--quiet", check=False).returncode:
+            git("commit", "-m", "Queue top-up: YouTube daily limit heal")
+            git("pull", "--rebase", "origin", "main")
+            git("push", "origin", "HEAD:main")
     if not use_stock and not FORCE and is_healthy(now, existing):
         log("Queue is healthy (48 h or more queued on every channel) and the stock is empty. Nothing to do.")
         return

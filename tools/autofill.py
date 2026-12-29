@@ -334,7 +334,11 @@ def heal_youtube(now, existing, st):
         log("HEAL failed (ignored):", repr(ex)[:300])
 
 
+YT_BLOCKED = False
+
+
 def main():
+    global YT_BLOCKED
     now = dt.datetime.now(UTC)
     sk = load_stock()
     ready = [i for i in sk["items"] if i["status"] == "ready"]
@@ -422,10 +426,16 @@ def main():
             errors.append(f"{rel}: video URL not reachable"); continue
         title = a["caption"].splitlines()[0]
         for ch in channels:
+            if ch == "youtube" and YT_BLOCKED:
+                continue
             try:
                 pid = create_post(ch, s, a["caption"], url, title)
                 log(f"scheduled {ch} {key} {a['spec']} -> {pid}")
             except Exception as e:
+                if ch == "youtube" and "not available on the free plan" in str(e).lower():
+                    YT_BLOCKED = True  # Buffer Free plan no longer allows automatic YouTube posts: skip YouTube, keep IG and TikTok going
+                    log("YOUTUBE UNAVAILABLE (Buffer Free plan refuses automatic YouTube posts). Skipping YouTube; Instagram and TikTok continue.")
+                    continue
                 errors.append(f"{ch} {key}: {e}"); log("FAILED", ch, key, e)
     # log to posted.md (only slots that had no errors)
     bad = " ".join(errors)

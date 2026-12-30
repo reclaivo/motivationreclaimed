@@ -102,3 +102,6 @@ NOTE 15 Dec: OWNER SAYS ONCE A DAY (YouTube error: daily posting limit). Schedul
 079 | big_things_start_small | STOCK | 2027-01-03T12:00:00Z | auto top-up via Buffer API (GitHub Action)
 080 | cleared_bigger | STOCK | 2027-01-04T12:00:00Z | auto top-up via Buffer API (GitHub Action)
 081 | feelings_are_weather | STOCK | 2027-01-05T12:00:00Z | auto top-up via Buffer API (GitHub Action)
+082 | future_you_thanks | STOCK | 2027-01-06T12:00:00Z | auto top-up via Buffer API (GitHub Action)
+083 | start_where_you_are | STOCK | 2027-01-07T12:00:00Z | auto top-up via Buffer API (GitHub Action)
+084 | view_is_coming | STOCK | 2027-01-08T12:00:00Z | auto top-up via Buffer API (GitHub Action)

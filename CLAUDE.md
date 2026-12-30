@@ -151,3 +151,9 @@ followers and views per channel, best and worst posts matched to posted.md (form
 ## Keeping credits low
 - One preview sheet per video (plus at most one re-check after a fix), one render. No extra re-renders unless something is visibly broken.
 - Reuse/extend engine helpers instead of writing new drawing code per video.
+
+## YOUTUBE GOES THROUGH METRICOOL ONLY (owner, 30 Dec 2026: "Use metricool only for YouTube")
+Buffer's Free plan refuses automatic YouTube posts, so the GitHub Action posts to Instagram and TikTok only (YouTube was removed from `CHANNELS` in `tools/autofill.py`).
+YouTube is scheduled by Claude through the Metricool connector (brand/blogId 9461625, YouTube type "short", category EDUCATION, madeForKids false, 12:00 Europe/London, title = caption first line, text = the stock caption, media = jsDelivr URL pinned to a commit that contains the video). Use ONLY the connector named `Metricool_Social_Media_Management` (never MetricoolTDH or MetricoolTQS, those belong to other channels).
+Every Friday and Sunday run: read `posted.md`/`stock.json` slots, call `getScheduledPosts` for blogId 9461625, and schedule every missing 12:00 day up to 9 days ahead. Never double a day. Metricool Free allows 20 posts a month in its planner (Metricool's own limit); if a call is refused for that reason, say so in the report instead of retrying.
+Status (30 Dec): YouTube scheduled in Metricool for 31 Dec to 6 Jan. 6 Jan is the first live proof that Metricool publishes.

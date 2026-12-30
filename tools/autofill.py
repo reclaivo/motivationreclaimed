@@ -17,7 +17,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 API = "https://api.buffer.com"
 ORG = "6b1c67c238776703a7611413"
-CHANNELS = {"instagram": "6b1c683f5ead0a865d9d057f", "tiktok": "6b1c68875ead0a865d9d0938", "youtube": "6b1c6aa85ead0a865d9d21ba"}
+# YouTube is NOT posted through Buffer any more (Buffer Free plan refuses automatic YouTube posts, owner 30 Dec 2026).
+# YouTube goes through the Metricool connector, scheduled by Claude in the weekly runs (see CLAUDE.md).
+CHANNELS = {"instagram": "6b1c683f5ead0a865d9d057f", "tiktok": "6b1c68875ead0a865d9d0938"}
+YT_ID = "6b1c6aa85ead0a865d9d21ba"
 REPO = "reclaivo/motivationreclaimed"
 LONDON = ZoneInfo("Europe/London")
 UTC = dt.timezone.utc
@@ -299,7 +302,7 @@ def heal_youtube(now, existing, st):
     try:
         st.setdefault("healed", [])
         q = ('query { posts(first: 20, input: {organizationId: "%s", filter: {status: [error], channelIds: ["%s"]}}) '
-             '{ edges { node { id dueAt text error { message } } } } }') % (ORG, CHANNELS["youtube"])
+             '{ edges { node { id dueAt text error { message } } } } }') % (ORG, YT_ID)
         for e in gql(q)["posts"]["edges"]:
             n = e["node"]
             msg = ((n.get("error") or {}).get("message") or "").lower()
@@ -350,7 +353,7 @@ def main():
         "| last:", {c: (max(v).isoformat() if v else None) for c, v in existing.items()})
     st0 = load_state()
     n_healed = len(st0.get("healed", []))
-    heal_youtube(now, existing, st0)
+    # heal_youtube disabled: YouTube is handled through Metricool
     if not DRY and len(st0.get("healed", [])) != n_healed:
         save_state(st0)  # commit at once so a later run never heals the same post twice
         git("config", "user.name", "motivationreclaimed-bot")

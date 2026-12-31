@@ -36,3 +36,4 @@ Every scheduled Claude run appends one line per step here, so a silent failure i
 2026-12-27T10:18:10Z | sunday backup | started | stock 10 ready
 2026-12-27T10:18:10Z | sunday backup | status read | 10 ready, 11 scheduled (>=7, no render needed)
 2026-12-27T10:18:13Z | sunday backup | action check | latest run 2026-12-26 success; Stock OK
+2026-12-31T01:20:57Z | youtube routing | Metricool 31 Dec to 14 Jan scheduled, Zapier MR YouTube linked and channel verified, CLAUDE.md updated

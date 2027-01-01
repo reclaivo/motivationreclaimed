@@ -125,6 +125,66 @@
    "caption": "No plan? Do the next right thing. Your motivation can catch up later.\n\nI don't need the whole map. Just the next sign.\n\nSend this to someone who needs it.\n\n#motivation #dailymotivation #youvegotthis #habits",
    "status": "ready",
    "slot": null
+  },
+  {
+   "spec": "091_step_outside",
+   "caption": "Head too full? A few minutes outside can reset your whole mindset.\n\nNothing fixed. Just room to breathe.\n\nSave this for tomorrow.\n\n#mindset #motivation #mentalhealth #positivity",
+   "status": "ready",
+   "slot": null
+  },
+  {
+   "spec": "092_not_a_straight_line",
+   "caption": "Progress isn't a straight line. Some days you slip back and it still counts.\n\nUp, down, up again. That's how consistency really looks.\n\n#consistency #progress #motivation #comeback",
+   "status": "ready",
+   "slot": null
+  },
+  {
+   "spec": "093_sun_still_there",
+   "caption": "Cloudy for weeks? The sun didn't leave. It's just behind the grey.\n\nI tell myself that on the heavy days. Somehow it helps.\n\nSend this to someone who needs it.\n\n#hope #motivation #positivity #healing #youvegotthis",
+   "status": "ready",
+   "slot": null
+  },
+  {
+   "spec": "094_over_the_wall",
+   "caption": "Can't see what's ahead? Stack a little, climb a little. The view earns your patience.\n\nOne block at a time is a perfectly good plan.\n\nFollow for more.\n\n#motivation #patience #nevergiveup #mindset",
+   "status": "ready",
+   "slot": null
+  },
+  {
+   "spec": "095_change_your_mind",
+   "caption": "Changed your mind? That's allowed. Choosing again is not failing.\n\nSelf improvement includes knowing when to turn around.\n\nFor enquiries: mr@reclaivo.com\n\n#selfimprovement #mindset #personalgrowth #motivation",
+   "status": "ready",
+   "slot": null
+  },
+  {
+   "spec": "096_just_for_joy",
+   "caption": "All work and no play? Do one thing today just because it's fun.\n\nJoy is not a reward. It's fuel.\n\nSave this for tomorrow.\n\n#positivity #dailymotivation #mindset #motivation",
+   "status": "ready",
+   "slot": null
+  },
+  {
+   "spec": "097_bloom_anyway",
+   "caption": "Not where you planned to be? Bloom anyway. Growth doesn't wait for perfect ground.\n\nI'm learning to grow where I am.\n\nSend this to someone who needs it.\n\n#growthmindset #personalgrowth #hope #motivation #healing",
+   "status": "ready",
+   "slot": null
+  },
+  {
+   "spec": "098_remember_why",
+   "caption": "Lost your why? Look up. It's still out there, a bit further than you thought.\n\nMotivation fades. Remembering why you started is what brings it back.\n\n#motivation #discipline #dailymotivation #nevergiveup",
+   "status": "ready",
+   "slot": null
+  },
+  {
+   "spec": "099_today_will_do",
+   "caption": "No fresh start? Today will do. Any ordinary day can be day one.\n\nYou don't need a new year. You need a Tuesday.\n\nFor enquiries: mr@reclaivo.com\n\n#motivation #habits #discipline #selfimprovement",
+   "status": "ready",
+   "slot": null
+  },
+  {
+   "spec": "100_better_than_you_think",
+   "caption": "Think you're doing badly? You're probably doing better than you think.\n\nLook at what's grown while you weren't counting.\n\nFollow for more.\n\n#mentalstrength #personalgrowth #progress #motivation",
+   "status": "ready",
+   "slot": null
   }
  ]
 }

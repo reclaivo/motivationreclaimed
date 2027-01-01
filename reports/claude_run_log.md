@@ -41,3 +41,4 @@ Every scheduled Claude run appends one line per step here, so a silent failure i
 2027-01-01T21:51:21Z | friday run | started | stock 4 ready
 21:53:21Z | friday run | 10 specs 091-100 written, previews checked, fixes applied, rendering
 21:56:47Z | friday run | 091-100 rendered, QA passed (all frames checked, 094 re-rendered once), committed
+21:57:02Z | friday run | stock.py add x10 done, stock 14 ready, bank 40 unused

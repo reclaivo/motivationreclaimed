@@ -39,3 +39,5 @@ Every scheduled Claude run appends one line per step here, so a silent failure i
 2026-12-31T01:20:57Z | youtube routing | Metricool 31 Dec to 14 Jan scheduled, Zapier MR YouTube linked and channel verified, CLAUDE.md updated
 2026-12-31T01:27:06Z | youtube | Zapier MR daily 12:00 workflow live and tested, youtube_queue.json + tools/yt_queue.py added
 2027-01-01T21:51:21Z | friday run | started | stock 4 ready
+21:53:21Z | friday run | 10 specs 091-100 written, previews checked, fixes applied, rendering
+21:56:47Z | friday run | 091-100 rendered, QA passed (all frames checked, 094 re-rendered once), committed

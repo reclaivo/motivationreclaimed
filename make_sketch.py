@@ -5,6 +5,16 @@ import sys, os, glob, importlib.util, subprocess
 from PIL import Image
 ROOT=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,ROOT)
 from engine_sketch.sketch import W,H,FPS
+SPEED=1.2   # owner 2 Jan 2027: Instagram watch time was only 2.4-5 s of 9.6 s, so every video is sped up to 8.0 s (tighter, higher completion)
+def speedup(path,k=SPEED):
+    """Retime a finished video by k (idempotent: only touches videos of 9 s or longer)."""
+    d=float(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","csv=p=0",path],text=True).strip())
+    if d<9.0: return False
+    tmp=path[:-4]+".fast.mp4"; nd=d/k
+    subprocess.run(["ffmpeg","-y","-loglevel","error","-i",path,"-filter_complex",f"[0:v]setpts=PTS/{k}[v];[0:a]atempo={k},afade=t=out:st={nd-0.5:.2f}:d=0.5[a]",
+        "-map","[v]","-map","[a]","-r",str(FPS),"-c:v","libx264","-preset","medium","-tune","animation","-crf","16","-pix_fmt","yuv420p",
+        "-c:a","aac","-b:a","192k","-movflags","+faststart",tmp],check=True)
+    os.replace(tmp,path); return True
 def load(p):
     sp=importlib.util.spec_from_file_location("spec",p); m=importlib.util.module_from_spec(sp); sp.loader.exec_module(m); return m
 if __name__=="__main__":
@@ -23,4 +33,4 @@ if __name__=="__main__":
     for i in range(int(round(DUR*FPS))): p.stdin.write(m.frame(i/FPS).convert("RGB").tobytes())
     p.stdin.close(); p.wait()
     if p.returncode: sys.exit("ffmpeg failed")
-    os.replace(tmp,out); print(out)
+    os.replace(tmp,out); speedup(out); print(out)

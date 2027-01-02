@@ -64,6 +64,8 @@ Buffer data for the last 8 Instagram Reels (25 Dec to 1 Jan) showed 10 to 128 vi
 - Put a reason to send it in the video's last card or caption: about half of the captions use the sign-off "Send this to someone who needs it." (shares are the strongest signal for reach to non-followers).
 The Friday run keeps a "Retention check" line in its report: first-second action yes/no, loop yes/no.
 
+- **Speed (2 Jan 2027):** `make_sketch.py` now speeds every render up by 1.2 (9.6 s becomes 8.0 s) automatically. Keep DUR 9.6 in specs. Stock videos made before this were retimed the same way.
+
 ## QUALITY GATE — no bugged video is ever posted (owner requirement)
 After rendering, run `python3 tools/qa.py videos/NNN_slug.mp4` and LOOK at every frame of `previews/NNN_slug_qa.png`.
 (In this style blackdetect warnings on WIDE shots are expected — the frame is mostly black with thin lines; only fail

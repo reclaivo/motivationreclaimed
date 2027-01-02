@@ -44,3 +44,4 @@ Every scheduled Claude run appends one line per step here, so a silent failure i
 21:57:02Z | friday run | stock.py add x10 done, stock 14 ready, bank 40 unused
 21:57:14Z | friday run | youtube 2027-01-15 queued (091_step_outside), all dates to +14 days covered
 2027-01-02T16:00:25Z | retention | added RETENTION RULES to CLAUDE.md after IG metrics check
+2027-01-02T16:02:55Z | speed-up | sped up make_sketch output 1.2x and retimed ready stock 087-100 to 8.0 s

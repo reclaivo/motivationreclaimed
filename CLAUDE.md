@@ -56,6 +56,14 @@ More ideas live in `ideas.md` (use top first, remove once used, add new ones in 
 5. Variety self-check every run: different message, props, shot order, hook card and ending from the last ~10.
    Put one line "Variety check: …" in the run report.
 
+## RETENTION RULES (owner asked 2 Jan 2027, Instagram gets about 30 views per Reel while YouTube gets about 1,000)
+Buffer data for the last 8 Instagram Reels (25 Dec to 1 Jan) showed 10 to 128 views, average watch time only 2.4 to 5 seconds of 9.6, and 0 shares. Account Status is clean (recommendable), so the fix is the video itself. Every new video must:
+- Show the hook AND a movement in the first second (bear already doing something, text card already on screen). No slow wide opening shot: the first shot is a medium or close-up with an action.
+- Change shot or action about every 1 second for the first 4 seconds, then let the story settle.
+- Loop: the last frame should lead straight back into the first frame (same pose or same card idea) so replays count as watch time.
+- Put a reason to send it in the video's last card or caption: about half of the captions use the sign-off "Send this to someone who needs it." (shares are the strongest signal for reach to non-followers).
+The Friday run keeps a "Retention check" line in its report: first-second action yes/no, loop yes/no.
+
 ## QUALITY GATE — no bugged video is ever posted (owner requirement)
 After rendering, run `python3 tools/qa.py videos/NNN_slug.mp4` and LOOK at every frame of `previews/NNN_slug_qa.png`.
 (In this style blackdetect warnings on WIDE shots are expected — the frame is mostly black with thin lines; only fail
